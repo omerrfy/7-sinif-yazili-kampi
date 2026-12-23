@@ -200,8 +200,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   placeholder="Örn: Deniz, Zeynep, Efe..."
                   className={`w-full rounded-2xl border-2 px-4 py-3 text-base font-bold text-slate-900 outline-none transition dark:text-white ${
                     errorMsg
-                      ? 'border-rose-400 bg-rose-50/50 focus:border-rose-500 dark:border-rose-600 dark:bg-rose-950/30'
-                      : 'border-slate-200 bg-slate-50 focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:focus:border-indigo-400'
+                      ? 'border-rose-400 bg-rose-50/50 focus:border-rose-500 dark:border-rose-600 dark:bg-rose-950/30 dark:focus:bg-rose-950/50'
+                      : 'border-slate-200 bg-slate-50 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-900'
                   }`}
                 />
               </div>
@@ -234,7 +234,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       className={`flex h-11 items-center justify-center rounded-2xl border-2 text-2xl transition active:scale-95 ${
                         selected
                           ? 'scale-105 border-indigo-600 bg-indigo-50 shadow-sm ring-2 ring-indigo-500/25 dark:border-indigo-400 dark:bg-indigo-950/60'
-                          : 'border-slate-200 bg-slate-50 hover:border-indigo-300 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:hover:border-indigo-500'
+                          : 'border-slate-200 bg-slate-50 hover:border-indigo-300 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:hover:border-indigo-500 dark:hover:bg-slate-700'
                       }`}
                     >
                       {emoji}

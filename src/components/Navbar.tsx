@@ -303,7 +303,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
                   placeholder="Örn: Deniz, Efe, Şampiyon..."
-                  className="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-2.5 text-base font-bold text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-indigo-400"
+                  className="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-2.5 text-base font-bold text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-900"
                 />
               </div>
 

@@ -855,7 +855,7 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
                             value={ans.text}
                             onChange={(e) => updateAnswer(q.id, { text: e.target.value })}
                             placeholder="Cevabını buraya yaz — sınav kağıdına yazar gibi, adım adım açıkla!"
-                            className="w-full rounded-2xl border-2 border-slate-200 bg-slate-50/70 p-4 text-sm font-medium leading-relaxed text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800/70 dark:text-white dark:focus:border-indigo-400"
+                            className="w-full rounded-2xl border-2 border-slate-200 bg-slate-50/70 p-4 text-sm font-medium leading-relaxed text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800/70 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-900"
                           />
                           <div className="mt-1 flex justify-end text-[11px] font-semibold text-slate-400">
                             {ans.text.trim().length > 0
@@ -890,7 +890,7 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
                           value={ans.text}
                           onChange={(e) => updateAnswer(q.id, { text: e.target.value })}
                           placeholder="Cevabını buraya yaz..."
-                          className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/70 px-4 py-3 text-sm font-bold text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800/70 dark:text-white dark:focus:border-indigo-400 print:hidden"
+                          className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/70 px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800/70 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-900 print:hidden"
                         />
                         <div className="hidden print:block mt-3">
                           {ans.text.trim() ? (
