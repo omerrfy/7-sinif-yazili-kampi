@@ -185,8 +185,23 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
   onQuestionAnswered,
   onSessionComplete,
 }) => {
+  const unlockedTopics = useMemo(
+    () => subject.topics.filter((t) => !t.locked),
+    [subject.topics]
+  );
+
+  const unlockedTopicIds = useMemo(
+    () => new Set(unlockedTopics.map((t) => t.id)),
+    [unlockedTopics]
+  );
+
+  const unlockedQuestions = useMemo(
+    () => (subject.practiceQuestions ?? []).filter((q) => unlockedTopicIds.has(q.topicId)),
+    [subject.practiceQuestions, unlockedTopicIds]
+  );
+
   const [selectedTopicId, setSelectedTopicId] = useState<string>(() => {
-    if (initialTopicId && subject.topics.some((t) => t.id === initialTopicId)) {
+    if (initialTopicId && subject.topics.some((t) => t.id === initialTopicId && !t.locked)) {
       return initialTopicId;
     }
     return 'all';
@@ -227,11 +242,11 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
 
   const topicMap = useMemo(() => {
     const map = new Map<string, { title: string; emoji: string }>();
-    for (const topic of subject.topics) {
+    for (const topic of unlockedTopics) {
       map.set(topic.id, { title: topic.title, emoji: topic.emoji });
     }
     return map;
-  }, [subject.topics]);
+  }, [unlockedTopics]);
 
   const resetQuestionUi = useCallback(() => {
     setShowHint(false);
@@ -260,9 +275,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
   }, [resetQuestionUi]);
 
   const answerLocale: 'tr-TR' | 'en-US' = subject.id === 'ingilizce' ? 'en-US' : 'tr-TR';
-  const hasValidInitialTopic = Boolean(
-    initialTopicId && subject.topics.some((t) => t.id === initialTopicId)
-  );
+  const hasValidInitialTopic = Boolean(initialTopicId && unlockedTopicIds.has(initialTopicId));
 
   // Reset subject-wide mistake tracker and filters when subject changes
   useEffect(() => {
@@ -281,16 +294,15 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
     resetSessionProgress();
   }, [subject.id, initialTopicId, hasValidInitialTopic, resetSessionProgress]);
 
-  // Compute filtered question pool
+  // Compute filtered question pool (only unlocked exam-scope topics)
   const activeQuestions = useMemo<PracticeQuestion[]>(() => {
-    const allQuestions = subject.practiceQuestions ?? [];
     let filtered: PracticeQuestion[];
 
     if (mistakeOnlyMode) {
       const snapshotSet = new Set(mistakeRunSnapshot);
-      filtered = allQuestions.filter((q) => snapshotSet.has(q.id));
+      filtered = unlockedQuestions.filter((q) => snapshotSet.has(q.id));
     } else {
-      filtered = allQuestions.filter((q) => {
+      filtered = unlockedQuestions.filter((q) => {
         if (selectedTopicId !== 'all' && q.topicId !== selectedTopicId) return false;
         if (difficultyFilter !== 'all' && q.difficulty !== difficultyFilter) return false;
         if (typeFilter !== 'all' && q.type !== typeFilter) return false;
@@ -303,7 +315,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
     }
     return filtered;
   }, [
-    subject.practiceQuestions,
+    unlockedQuestions,
     mistakeOnlyMode,
     mistakeRunSnapshot,
     selectedTopicId,
@@ -341,22 +353,22 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
       fill_blank: 0,
       matching: 0,
     };
-    for (const q of subject.practiceQuestions ?? []) {
+    for (const q of unlockedQuestions) {
       if (selectedTopicId !== 'all' && q.topicId !== selectedTopicId) continue;
       if (difficultyFilter !== 'all' && q.difficulty !== difficultyFilter) continue;
       counts.all += 1;
       counts[q.type] += 1;
     }
     return counts;
-  }, [subject.practiceQuestions, selectedTopicId, difficultyFilter]);
+  }, [unlockedQuestions, selectedTopicId, difficultyFilter]);
 
   const topicQuestionCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const q of subject.practiceQuestions ?? []) {
+    for (const q of unlockedQuestions) {
       counts[q.topicId] = (counts[q.topicId] ?? 0) + 1;
     }
     return counts;
-  }, [subject.practiceQuestions]);
+  }, [unlockedQuestions]);
 
   const finalizeAnswer = useCallback(
     (question: PracticeQuestion, correct: boolean) => {
@@ -765,11 +777,11 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                     : 'bg-slate-200/80 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
                 }`}
               >
-                {(subject.practiceQuestions ?? []).length}
+                {unlockedQuestions.length}
               </span>
             </button>
 
-            {subject.topics.map((topic) => {
+            {unlockedTopics.map((topic) => {
               const count = topicQuestionCounts[topic.id] ?? 0;
               const active = !mistakeOnlyMode && selectedTopicId === topic.id;
               return (

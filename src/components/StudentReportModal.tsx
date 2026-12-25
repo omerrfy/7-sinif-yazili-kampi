@@ -154,11 +154,26 @@ export const StudentReportModal: React.FC<StudentReportModalProps> = ({
   }, [subjects]);
 
   const totalCurriculumTopics = useMemo(
-    () => subjects.reduce((sum, s) => sum + (s.topics?.length ?? 0), 0),
+    () =>
+      subjects.reduce(
+        (sum, s) => sum + (s.topics?.filter((t) => !t.locked).length ?? 0),
+        0
+      ),
     [subjects]
   );
 
   if (!student) return null;
+
+  const hasBySubjectTopicIds = subjects.some(
+    (s) => (student.bySubject?.[s.id]?.completedTopicIds?.length ?? 0) > 0
+  );
+  const unlockedCompletedTopicsTotal = subjects.reduce((sum, s) => {
+    const completedIds = new Set(student.bySubject?.[s.id]?.completedTopicIds ?? []);
+    return sum + (s.topics ?? []).filter((t) => !t.locked && completedIds.has(t.id)).length;
+  }, 0);
+  const displayedCompletedTopicsCount = hasBySubjectTopicIds
+    ? unlockedCompletedTopicsTotal
+    : Math.min(student.completedTopicsCount, totalCurriculumTopics);
 
   const seenInfo = formatRelativeSeen(student.lastSeenAt);
   const totalAnswers = student.totalCorrect + student.totalWrong;
@@ -166,7 +181,7 @@ export const StudentReportModal: React.FC<StudentReportModalProps> = ({
     totalAnswers > 0 ? Math.round((student.totalCorrect / totalAnswers) * 100) : null;
   const topicsPercent =
     totalCurriculumTopics > 0
-      ? Math.min(100, Math.round((student.completedTopicsCount / totalCurriculumTopics) * 100))
+      ? Math.min(100, Math.round((displayedCompletedTopicsCount / totalCurriculumTopics) * 100))
       : 0;
 
   return (
@@ -299,7 +314,7 @@ export const StudentReportModal: React.FC<StudentReportModalProps> = ({
                 Bitirilen Konu
               </div>
               <div className="mt-1.5 text-lg font-black text-slate-900 dark:text-white sm:text-xl">
-                {student.completedTopicsCount}{' '}
+                {displayedCompletedTopicsCount}{' '}
                 <span className="text-xs font-bold text-slate-400">
                   / {totalCurriculumTopics}
                 </span>
@@ -359,8 +374,9 @@ export const StudentReportModal: React.FC<StudentReportModalProps> = ({
                   subjTotalQ > 0 ? Math.round((prog.correctCount / subjTotalQ) * 100) : null;
 
                 const completedSet = new Set(prog.completedTopicIds ?? []);
-                const completedTopics = subject.topics.filter((t) => completedSet.has(t.id));
-                const remainingTopics = Math.max(0, subject.topics.length - completedTopics.length);
+                const unlockedTopics = (subject.topics ?? []).filter((t) => !t.locked);
+                const completedTopics = unlockedTopics.filter((t) => completedSet.has(t.id));
+                const remainingTopics = Math.max(0, unlockedTopics.length - completedTopics.length);
                 const examEntries = Object.entries(prog.examScores ?? {});
 
                 return (
@@ -427,7 +443,7 @@ export const StudentReportModal: React.FC<StudentReportModalProps> = ({
                       {/* Completed Topics */}
                       <div className="mt-3">
                         <div className="mb-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                          Tamamlanan Konular ({completedTopics.length}/{subject.topics.length})
+                          Tamamlanan Konular ({completedTopics.length}/{unlockedTopics.length})
                         </div>
                         {completedTopics.length > 0 ? (
                           <div className="flex flex-wrap gap-1.5">

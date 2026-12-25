@@ -28,24 +28,34 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
   initialTopicId,
 }) => {
   const { state, markFlashcard } = useProgress();
-  const [selectedTopicId, setSelectedTopicId] = useState<string>(
-    initialTopicId ?? 'all'
+  const unlockedTopics = useMemo(
+    () => subject.topics.filter((t) => !t.locked),
+    [subject.topics]
   );
+
+  const safeInitialTopicId = useMemo(() => {
+    if (!initialTopicId) return 'all';
+    return unlockedTopics.some((t) => t.id === initialTopicId)
+      ? initialTopicId
+      : 'all';
+  }, [initialTopicId, unlockedTopics]);
+
+  const [selectedTopicId, setSelectedTopicId] = useState<string>(safeInitialTopicId);
   const [onlyReview, setOnlyReview] = useState(false);
   const [shuffledOrder, setShuffledOrder] = useState<string[] | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
 
   useEffect(() => {
-    setSelectedTopicId(initialTopicId ?? 'all');
+    setSelectedTopicId(safeInitialTopicId);
     setOnlyReview(false);
     setShuffledOrder(null);
     setCurrentIndex(0);
     setIsFlipped(false);
-  }, [subject.id, initialTopicId]);
+  }, [subject.id, safeInitialTopicId]);
 
   const allCards = useMemo<EnrichedCard[]>(() => {
-    return subject.topics.flatMap((topic) =>
+    return unlockedTopics.flatMap((topic) =>
       topic.flashcards.map((card) => ({
         ...card,
         topicId: topic.id,
@@ -53,7 +63,7 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
         topicEmoji: topic.emoji,
       }))
     );
-  }, [subject]);
+  }, [unlockedTopics]);
 
   const filteredCards = useMemo(() => {
     let list = allCards;
@@ -184,7 +194,7 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
             Tümü ({allCards.length})
           </button>
 
-          {subject.topics.map((topic) => (
+          {unlockedTopics.map((topic) => (
             <button
               key={topic.id}
               type="button"

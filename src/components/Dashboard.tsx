@@ -253,6 +253,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {subjects.map((subject) => {
             const stats = getSubjectStats(subject);
+            const lockedTopicsCount = subject.topics.filter((t) => t.locked).length;
             const topicPct =
               stats.topicsTotal > 0
                 ? Math.round((stats.topicsDone / stats.topicsTotal) * 100)
@@ -298,6 +299,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         </span>
                         <span className="text-slate-900 dark:text-white">
                           {stats.topicsDone} / {stats.topicsTotal}
+                          {lockedTopicsCount > 0 && (
+                            <span className="ml-1 text-[10px] font-bold text-slate-400 dark:text-slate-500">
+                              ({lockedTopicsCount} kapalı)
+                            </span>
+                          )}
                         </span>
                       </div>
                       <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">

@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   Info,
   Layers,
+  Lock,
   Target,
   Zap,
 } from 'lucide-react';
@@ -68,9 +69,24 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
   }, [subject.id, subject.shortName, activeTab, setActiveStudyContext]);
 
   const stats = getSubjectStats(subject);
-  const totalFlashcards = useMemo(
-    () => subject.topics.reduce((acc, t) => acc + t.flashcards.length, 0),
+  const unlockedTopics = useMemo(
+    () => subject.topics.filter((t) => !t.locked),
     [subject.topics]
+  );
+  const lockedCount = subject.topics.length - unlockedTopics.length;
+  const unlockedTopicIds = useMemo(
+    () => new Set(unlockedTopics.map((t) => t.id)),
+    [unlockedTopics]
+  );
+  const totalFlashcards = useMemo(
+    () => unlockedTopics.reduce((acc, t) => acc + t.flashcards.length, 0),
+    [unlockedTopics]
+  );
+  const activePracticeCount = useMemo(
+    () =>
+      subject.practiceQuestions.filter((q) => unlockedTopicIds.has(q.topicId))
+        .length,
+    [subject.practiceQuestions, unlockedTopicIds]
   );
 
   const switchTab = (tab: SubjectTab) => {
@@ -170,14 +186,26 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
         </div>
 
         {/* MEB Exam Scope Note Banner */}
-        <div className="relative mt-5 flex items-start gap-2.5 rounded-2xl bg-black/20 px-4 py-3 text-xs leading-relaxed font-semibold text-white/95 backdrop-blur-sm sm:text-sm">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" />
-          <div>
-            <span className="font-black text-amber-200">
-              MEB 1. Dönem 2. Yazılı Kapsamı:{' '}
-            </span>
-            {subject.examScopeNote}
+        <div className="relative mt-5 flex flex-col gap-2 rounded-2xl bg-black/20 px-4 py-3 text-xs leading-relaxed font-semibold text-white/95 backdrop-blur-sm sm:text-sm">
+          <div className="flex items-start gap-2.5">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" />
+            <div>
+              <span className="font-black text-amber-200">
+                MEB 1. Dönem 2. Yazılı Kapsamı:{' '}
+              </span>
+              {subject.examScopeNote}
+            </div>
           </div>
+          {lockedCount > 0 && (
+            <div className="flex items-center">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-extrabold text-amber-100 backdrop-blur-sm">
+                <Lock className="h-3 w-3 shrink-0" />
+                <span>
+                  {lockedCount} kapsam dışı konu bu sınav için erişime kapatıldı
+                </span>
+              </span>
+            </div>
+          )}
         </div>
       </section>
 
@@ -207,7 +235,7 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
                 : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
             }`}
           >
-            {subject.topics.length}
+            {unlockedTopics.length}
           </span>
         </button>
 
@@ -255,7 +283,7 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
                 : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
             }`}
           >
-            {subject.practiceQuestions.length}
+            {activePracticeCount}
           </span>
         </button>
 

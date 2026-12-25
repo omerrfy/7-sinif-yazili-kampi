@@ -72,7 +72,11 @@ function buildBlitzDeck(
   const cards: BlitzCard[] = [];
 
   for (const subject of targetSubjects) {
+    const unlockedTopics = (subject.topics ?? []).filter((t) => !t.locked);
+    const unlockedTopicIds = new Set(unlockedTopics.map((t) => t.id));
+
     for (const q of subject.practiceQuestions ?? []) {
+      if (!unlockedTopicIds.has(q.topicId)) continue;
       if (q.type === 'true_false' && typeof q.correctBool === 'boolean') {
         cards.push({
           id: `tf-${subject.id}-${q.id}`,
@@ -109,10 +113,10 @@ function buildBlitzDeck(
       }
     }
 
-    // Add rapid-fire flashcard checks when a single subject pool is small
-    const subjectDirectCount = cards.filter((c) => c.subjectName === subject.shortName).length;
+    // Add rapid-fire flashcard checks when a single subject pool is small (unlocked topics only)
+    const subjectDirectCount = cards.filter((c) => c.subjectId === subject.id).length;
     if (subjectDirectCount < 16) {
-      const allFlashcards = subject.topics.flatMap((t) => t.flashcards ?? []);
+      const allFlashcards = unlockedTopics.flatMap((t) => t.flashcards ?? []);
       const uniqueBacks = Array.from(
         new Set(allFlashcards.map((f) => f.back.trim()).filter(Boolean))
       );

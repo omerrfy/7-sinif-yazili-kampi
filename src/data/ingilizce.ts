@@ -5,11 +5,11 @@ export const ingilizceData: SubjectData = {
   name: 'İngilizce',
   shortName: 'İngilizce',
   emoji: '🇬🇧',
-  tagline: 'Biyografiler, yaban hayatı ve TV tercihleriyle 100 puanı kap!',
+  tagline: 'Senaryo 1 (Unit 1–4): Appearance, Sports, Biographies ve Wild Animals ile 100 puanı kap!',
   accentColor: '#0ea5e9',
   gradient: 'from-sky-500 to-cyan-600',
   examScopeNote:
-    'MEB 2025-2026 / 2026-2027 7. Sınıf 1. Dönem 2. Yazılı konu-soru dağılım tablosuna uygun: Ağırlıklı olarak Unit 3 (Biographies), Unit 4 (Wild Animals) ve Unit 5 (Television) ile birlikte Unit 1 (Appearance & Personality) ve Unit 2 (Sports) tekrar kazanımları (E7.1–E7.5).',
+    'Okulunuzun 7. Sınıf İngilizce 1. Dönem 2. Ortak Yazılı Senaryo 1 tablosuyla %100 uyumlu (7 Soru — Unit 1–4): E7.1.R1 (1 soru), E7.2.W1 (1 soru), E7.3.R1 & E7.3.W1 (2 soru), E7.4.R1, E7.4.R2 & E7.4.W1 (3 soru). Unit 5 (Television) bu yazılıda çıkmadığı için erişime kapatıldı.',
   topics: [
     {
       id: 'ing-u1',
@@ -19,40 +19,41 @@ export const ingilizceData: SubjectData = {
       emoji: '🧑‍🤝‍🧑',
       examWeight: 'Orta',
       mebKazanimi:
-        'E7.1.R1 & E7.1.W1 — Dış görünüş ve kişilik özelliklerini betimleme, iki kişiyi veya varlığı karşılaştırma (Comparatives).',
+        'E7.1.R1 — Dış görünüş, kişilik ve karşılaştırmalarla ilgili açıklama ve gerekçe (because) içeren basit metinleri anlama (Senaryo 1: 1 soru).',
       summaryPoints: [
-        'Dış görünüşü sormak için "What does s/he look like?" (Nasıl görünür?) sorusu kullanılır: tall, short, medium height, slim, plump, well-built, straight/wavy/curly hair, hazel eyes.',
-        'Kişiliği sormak için "What is s/he like?" (Nasıl biridir?) sorusu kullanılır: honest (dürüst), generous (cömert), stubborn (inatçı), punctual (dakik), clumsy (sakar), outgoing (dışa dönük), selfish (bencil).',
+        'Dış görünüşü sormak için "What does s/he look like?" (Nasıl görünür?) kullanılır: tall, short, medium height, slim, plump, well-built, straight/wavy/curly hair, hazel eyes, headscarf.',
+        'Kişiliği sormak için "What is s/he like?" (Nasıl biridir?) kullanılır: honest (dürüst), generous (cömert), stubborn (inatçı), punctual (dakik), clumsy (sakar), outgoing (dışa dönük), easy-going (uyumlu), selfish (bencil).',
         'Karşılaştırma (Comparative) — Kısa sıfatların sonuna "-er + than" gelir: tall → taller than, slim → slimmer than, funny → funnier than ("y" düşer, "-ier" olur).',
         'Karşılaştırma — Uzun sıfatların (2+ heceli çoğu sıfat) önüne "more ... than" gelir: more generous than, more hardworking than, more outgoing than.',
-        'Düzensiz (Irregular) sıfatlar kural tanımaz, mutlaka ezberle: good → better than, bad → worse than, far → farther/further than, little → less than, much/many → more than.'
+        'Düzensiz (Irregular) sıfatlar kural tanımaz: good → better than, bad → worse than, far → farther/further than, little → less than, much/many → more than.',
+        'E7.1.R1 okuma metinlerinde gerekçeler "because" ile verilir: "Selin is more punctual than Ece because she never arrives late for school." (Why? sorusunun cevabı "because..." kısmındadır!)'
       ],
       keyTerms: [
         { term: 'punctual', definition: 'Dakik — Randevularına ve derslerine hep zamanında gelen.' },
         { term: 'stubborn', definition: 'İnatçı — Fikrini kolay kolay değiştirmeyen.' },
-        { term: 'generous / stingy', definition: 'Cömert (paylaşmayı seven) / Cimri (paylaşmayı sevmeyen).' },
+        { term: 'generous / selfish', definition: 'Cömert (paylaşmayı seven) / Bencil (sadece kendini düşünen).' },
         { term: 'clumsy', definition: 'Sakar — Sık sık bir şeyleri düşüren veya kıran.' },
-        { term: 'outgoing / shy', definition: 'Dışa dönük, sosyal / Utangaç, çekingen.' }
+        { term: 'outgoing / shy', definition: 'Dışa dönük, kolay arkadaş edinen / Utangaç, çekingen.' }
       ],
       examTips: [
-        'Hocanın Favori Tuzağı: "What does Ali like?" (Ali neyi sever?) ile "What is Ali like?" (Ali nasıl biridir?) ve "What does Ali look like?" (Ali dışarıdan nasıl görünür?) sorularını ASLA karıştırma!',
-        'Comparative cümlesinde "more taller" veya "gooder" yazmak puan götürür: kısa sıfatlarda sadece "-er", "good" yerine her zaman "better" yaz!',
-        'Diyalog tamamlamada "never tells a lie" ipucunu görürsen cevap "honest / reliable"; "always arrives on time" görürsen "punctual" gelir.'
+        'Hocanın Favori Tuzağı: "What does Ali look like?" (dış görünüş), "What is Ali like?" (kişilik) ve "What does Ali like?" (hobileri) sorularını ASLA karıştırma!',
+        'Senaryo 1\'de E7.1.R1 okuma sorusu çıkar: Metindeki "because" gerekçesini bulup soruyu tam cümleyle cevapla ("Because he always tells the truth.").',
+        'Comparative cümlesinde "more taller" veya "gooder" yazmak puan götürür: kısa sıfatlarda sadece "-er", "good" yerine her zaman "better" yaz!'
       ],
       workedExamples: [
+        {
+          question:
+            'Kısa metni okuyup soruları cevaplayın (E7.1.R1):\n"Arda is taller and slimmer than Mert. Mert is more outgoing than Arda because he loves making new friends, whereas Arda is a bit shy. However, Arda is more punctual than Mert because he is never late for class."\n1) Why is Mert more outgoing than Arda?\n2) Who is more punctual?',
+          solution:
+            '1) Because he loves making new friends.\n2) Arda is more punctual than Mert (because he is never late for class).',
+          tip: '"Why?" sorusunun cevabını metindeki "because" bağlacının hemen arkasında bulursun!'
+        },
         {
           question:
             'Boşlukları parantez içindeki sıfatların Comparative hâliyle doldurun:\n1) Defne is ______________ (tall) her sister.\n2) Mert is ______________ (generous) Kerem, and his English is ______________ (good) mine.',
           solution:
             '1) taller than ("tall" kısa sıfat → -er + than)\n2) more generous than ("generous" uzun sıfat → more + sıfat + than), better than ("good" düzensiz sıfattır → better + than).',
           tip: 'Her karşılaştırma yapısından sonra "than" kelimesini yazmayı unutma!'
-        },
-        {
-          question:
-            'Soruyla doğru cevabı eşleştirin:\nA: What does your new teacher look like?\nB: ____________________________',
-          solution:
-            'Doğru cevap fiziksel görünüş anlatmalıdır. Örnek: "She is tall and slim with long wavy brown hair and green eyes."',
-          tip: 'Soruda "look like" varsa dış görünüş (hair, eyes, tall, slim) anlatılır; "funny, helpful" gibi kişilik sıfatları yazılmaz.'
         }
       ],
       flashcards: [
@@ -92,44 +93,44 @@ export const ingilizceData: SubjectData = {
       id: 'ing-u2',
       unitNumber: 2,
       unitTitle: 'Unit 2: Sports',
-      title: 'Sporlar, Ekipmanlar ve Sıklık Zarfları (Simple Present)',
+      title: 'Spor Rutinleri ve Sıklık Zarflarıyla Yazma (E7.2.W1)',
       emoji: '🏹',
-      examWeight: 'Yüksek',
+      examWeight: 'Orta',
       mebKazanimi:
-        'E7.2.R1 & E7.2.W1 — Spor rutinleri, ekipmanlar ve sıklık ifadeleriyle ilgili kısa metinleri anlama ve yazma.',
+        'E7.2.W1 — Sıklık zarfları (always, usually, often, sometimes, rarely, never; once/twice a week) kullanarak günlük rutinler ve spor aktiviteleri hakkında cümleler yazma (Senaryo 1: 1 soru).',
       summaryPoints: [
-        'Spor türleri 4 grupta sınıflandırılır: Individual (bireysel: archery, swimming, cycling), Team (takım: football, volleyball), Indoor (salon: gymnastics, table tennis) ve Outdoor (açık hava: trekking, skiing).',
-        'Spor fiilleri kuralı: Top/takım oyunlarında "play" (play basketball), "-ing" ile biten açık hava sporlarında "go" (go swimming, go trekking), bireysel/salon/dövüş sporlarında "do" (do archery, do yoga, do karate) kullanılır.',
-        'Simple Present Tense (Geniş Zaman): I/You/We/They öznelerinde fiil yalın; He/She/It öznelerinde olumlu cümlede fiile "-s / -es / -ies" gelir (He goes swimming). Soru ve olumsuzda "does / doesn\'t" gelince fiil tekrar yalın olur!',
-        'Sıklık sormak için "How often...?" kullanılır. Cevapta: always (%100), usually (%80), often (%60), sometimes (%40), rarely/seldom (%15), never (%0) veya once a week, twice a day, three times a month ifadeleri gelir.',
-        'Maç ve spor kelimeleri: spectators (seyirciler), train hard (sıkı antrenman yapmak), beat (yenmek), draw (berabere kalmak), hit (vurmak), win a gold medal (altın madalya kazanmak).'
+        'Sıklık zarfları (Frequency Adverbs) cümlede ana fiilden ÖNCE, "am/is/are"dan SONRA gelir: always (%100), usually (%80), often (%60), sometimes (%40), rarely/seldom (%15), never (%0). Örnek: "She always goes jogging in the morning." / "He is never late."',
+        'Sayısal sıklık ifadeleri cümlenin SONUNA konur: every day (her gün), once a week (haftada 1 kez), twice a week (haftada 2 kez), three times a week (haftada 3 kez), at weekends (hafta sonları).',
+        'Spor fiilleri kuralı: Top/takım oyunlarında "play" (play basketball, play table tennis), "-ing" sporlarında "go" (go swimming, go cycling, go jogging, go trekking), bireysel/salon/dövüş sporlarında "do" (do archery, do yoga, do karate, do gymnastics) kullanılır.',
+        'Simple Present Tense (Geniş Zaman): I/You/We/They öznelerinde fiil yalın; He/She/It öznelerinde olumlu cümlede fiile "-s / -es / -ies" gelir (He goes swimming / She does archery). Soru ve olumsuzda "does / doesn\'t" gelince fiil yalın olur!',
+        'Spor türleri ve ekipmanlar: Individual (archery, swimming, cycling), Team (volleyball, football), Indoor (gymnastics, table tennis), Outdoor (trekking, skiing); bow & arrow, goggles, helmet, knee pads, racket, trainers.'
       ],
       keyTerms: [
-        { term: 'archery (bow & arrow)', definition: 'Okçuluk — Yay (bow) ve ok (arrow) ekipmanlarıyla yapılan bireysel spor.' },
-        { term: 'equipment', definition: 'Ekipman / malzeme (helmet: kask, goggles: yüzücü gözlüğü, knee pads: dizlik, racket: raket).' },
-        { term: 'draw (a match)', definition: 'Berabere kalmak — İki takımın da aynı skoru alması (ör. 2–2).' },
-        { term: 'spectators', definition: 'Seyirciler — Maçı tribünden izleyen izleyiciler.' },
-        { term: 'once / twice a week', definition: 'Haftada bir kez / haftada iki kez.' }
+        { term: 'always / usually / often', definition: 'Her zaman (%100) / Genellikle (%80) / Sık sık (%60) — ana fiilden önce gelir.' },
+        { term: 'sometimes / rarely / never', definition: 'Bazen (%40) / Nadiren (%15) / Asla (%0) — "never" olumlu cümlede olumsuz anlam verir.' },
+        { term: 'once / twice / three times a week', definition: 'Haftada 1 kez / 2 kez / 3 kez — cümlenin sonuna yazılır.' },
+        { term: 'archery (bow & arrow)', definition: 'Okçuluk — Yay (bow) ve ok (arrow) ile yapılan bireysel spor ("do archery").' },
+        { term: 'equipment', definition: 'Ekipman / malzeme (helmet: kask, goggles: yüzücü gözlüğü, knee pads: dizlik, racket: raket).' }
       ],
       examTips: [
-        'MEB Senaryo 1\'de E7.2.R1 banko okuma sorusudur: Metinde "on Mondays and Fridays" geçiyorsa "How often?" sorusunun cevabı "twice a week" olur!',
-        'Sıklık zarflarının yeri: "always, usually, never" ana fiilden ÖNCE (She always trains at 7 a.m.), ama "am/is/are"dan SONRA (He is never late) gelir.',
-        '"doesn\'t plays" yazmak en klasik sınav hatasıdır: "doesn\'t" gelince fiildeki "-s" düşer → "He doesn\'t play tennis."'
+        'Senaryo 1\'de E7.2.W1 YAZMA sorusu çıkar! Tabloda "Mon & Thu" görürsen "twice a week", "Every day" görürsen "always", "0 days / ✗" görürsen "never" yaz!',
+        'Hocanın Favori Tuzağı: "He goes always swimming" YANLIŞ → "He always goes swimming" DOĞRU! Sıklık zarfı fiilden ÖNCE gelir; "twice a week" gibi ifadeler ise cümle SONUNA gelir.',
+        '"never" zaten olumsuz anlam taşır; bu yüzden "She doesn\'t never play football" YANLIŞ → "She never plays football" DOĞRU! (He/She/It\'te "-s" takısını unutma!)'
       ],
       workedExamples: [
         {
           question:
-            'Kısa metni okuyup soruları cevaplayın:\n"Mete Gazoz is a famous Turkish archer. He trains six days a week and eats healthy food. He uses a bow and arrows."\n1) How often does he train?\n2) What equipment does he need?',
+            'Tabloya bakarak E7.2.W1 kazanımına uygun 3 tam cümle yazın (Elif\'in haftalık programı):\n• Go swimming: Tuesdays & Fridays\n• Go jogging: Every morning\n• Play football: Never',
           solution:
-            '1) He trains six days a week.\n2) He needs a bow and arrows.',
-          tip: 'Soru "does he...?" ile sorulduğu için olumlu cevap verirken fiile "-s" eklemeyi (trains / needs) unutma!'
+            '1) Elif goes swimming twice a week.\n2) She always goes jogging in the morning.\n3) She never plays football.',
+          tip: 'Özne "Elif / She" olduğu için fiillere "-es / -s" (goes, plays) eklemeyi ve "always / never"ı fiilden ÖNCE yazmayı unutma!'
         },
         {
           question:
-            'Doğru fiili seçin (play / go / do):\n1) My sister _______ gymnastics on Wednesdays.\n2) We _______ trekking in the mountains at weekends.',
+            'Doğru fiili (play / go / do) ve sıklık zarfını doğru sırayla kullanarak cümleleri düzeltin:\n1) My brother (usually / do) archery at weekends.\n2) We (go / sometimes) trekking in the mountains.',
           solution:
-            '1) does ("My sister" = she → do + es = does gymnastics)\n2) go (trekking "-ing" ile bittiği için "go trekking")',
-          tip: 'Özne "he/she/it" olduğunda sadece doğru fiili bulmak yetmez, "-s/-es" takısını da eklemelisin.'
+            '1) My brother usually does archery at weekends.\n2) We sometimes go trekking in the mountains.',
+          tip: '"My brother = he" olduğundan "do" fiili "does" olur; "sometimes" fiilden önce gelir.'
         }
       ],
       flashcards: [
@@ -141,27 +142,27 @@ export const ingilizceData: SubjectData = {
         },
         {
           id: 'ing-fc-7',
+          front: 'Sıklık zarflarının (always, rarely, never) cümledeki yeri neresidir?',
+          back: 'Ana fiilden ÖNCE: She always trains hard.\n"am/is/are"dan SONRA: He is never late.\n(once/twice a week → cümlenin SONUNA!)',
+          tag: 'E7.2.W1 Yazma'
+        },
+        {
+          id: 'ing-fc-8',
           front: 'How often do you...? sorusuna nasıl cevap verilir?',
           back: 'once a day (günde 1 kez), twice a week (haftada 2 kez), three times a month, every day, rarely, never.',
           tag: 'Wh-Questions'
         },
         {
-          id: 'ing-fc-8',
+          id: 'ing-fc-9',
           front: 'Archery, swimming ve cycling için gereken ekipmanlar?',
           back: 'Archery → bow and arrow\nSwimming → goggles & swimsuit\nCycling → helmet & knee pads',
           tag: 'Vocabulary'
         },
         {
-          id: 'ing-fc-9',
-          front: 'beat vs draw vs lose',
-          back: 'beat = yenmek\ndraw = berabere kalmak\nlose = kaybetmek',
-          tag: 'Vocabulary'
-        },
-        {
           id: 'ing-fc-10',
-          front: 'Sıklık zarfları (always, never) cümlede nereye konur?',
-          back: 'Fiilden ÖNCE: I always wake up early.\n"am/is/are"dan SONRA: She is never late.',
-          tag: 'Grammar'
+          front: '"never" ile cümle kurarken yapılan klasik hata nedir?',
+          back: 'Yanlış: He doesn\'t never play football.\nDoğru: He never plays football.\n("never" zaten olumsuz anlam verir, doesn\'t kullanılmaz!)',
+          tag: 'Sınav Tuzağı'
         }
       ]
     },
@@ -173,10 +174,10 @@ export const ingilizceData: SubjectData = {
       emoji: '🏆',
       examWeight: 'Çok Yüksek',
       mebKazanimi:
-        'E7.3.R1 & E7.3.W1 — Geçmiş olaylarla ilgili metinlerde isim, tarih ve bilgi bulma; biyografi hakkında kısa metin yazma.',
+        'E7.3.R1 & E7.3.W1 — Geçmiş olaylarla ilgili yazılı metinlerde isim ve tarihleri bulma; geçmiş olaylar hakkında kısa ve basit biyografi/rapor yazma (Senaryo 1: 2 soru).',
       summaryPoints: [
         'İsim, sıfat ve yer bildiren geçmiş zaman cümlelerinde (fiil yoksa) "was / were" kullanılır: I/He/She/It → was (wasn\'t); You/We/They → were (weren\'t). Örnek: "Aziz Sancar was born in Mardin in 1946."',
-        'Fiil cümlelerinde olumlu yapı "Subject + V2" şeklindedir. Düzenli fiiller "-ed" alır (graduated, moved, discovered, invented, studied, died); düzensiz fiiller (irregular) şekil değiştirir (born, grew up, got married, won, wrote, became, went, had, left).',
+        'Fiil cümlelerinde olumlu yapı "Subject + V2" şeklindedir. Düzenli fiiller "-ed" alır (graduated, moved, discovered, invented, studied, retired, died); düzensiz fiiller (irregular) şekil değiştirir (grew up, got married, won, wrote, became, went, had, left).',
         'Olumsuz ve soru cümlelerinde "did / didn\'t" devreye girer ve fiil DAİMA 1. HÂLE (YALIN) döner: "Did Marie Curie win the Nobel Prize?" / "He didn\'t move to Paris."',
         'Tarih edatları (IN – ON kuralı): Sadece yıl veya ay varsa "in" (in 1923, in May); gün + ay birlikteyse "on" (on May 19th, 1919) kullanılır.',
         'Yılların okunuşu: 1900\'lü yıllar ikişerli okunur (1946 → nineteen forty-six, 1881 → eighteen eighty-one). 2000–2009 arası "two thousand (and) ..." şeklinde okunur (2005 → two thousand five).'
@@ -189,9 +190,9 @@ export const ingilizceData: SubjectData = {
         { term: 'raise / get married / move to', definition: 'Yetiştirmek / evlenmek (got married) / taşınmak (moved to).' }
       ],
       examTips: [
+        'Senaryo 1\'de bu üniteden 2 SORU geliyor: 1 okuma sorusu (E7.3.R1 — isim ve tarih bulma) + 1 yazma sorusu (E7.3.W1 — zaman çizelgesinden geçmiş zaman cümleleri yazma)!',
         'Yazılının EN KRİTİK tuzağı: "didn\'t" ve "Did ...?" gördüğün yerde fiili ASLA V2 yazma! "Did he went?" YANLIŞ → "Did he go?" DOĞRU!',
-        'MEB biyografi okuma metinlerinde 4 klasik Wh- sorusu sorulur: Where was s/he born? (nerede), When did s/he graduate? (ne zaman), What did s/he discover/invent? (ne keşfetti/icat etti), How many awards did s/he win? (kaç ödül).',
-        'Biyografi yazma (E7.3.W1) sorusunda verilen notları tam cümleye çevirirken özne + V2 + zaman/yer sırasını koru: "He graduated from university in 1969."'
+        'Biyografi yazma (E7.3.W1) sorusunda verilen notları tam cümleye çevirirken "Özne + V2 + Nesne + Yer + Zaman" sırasını koru: "Marie Curie discovered radium in 1898."'
       ],
       workedExamples: [
         {
@@ -203,10 +204,10 @@ export const ingilizceData: SubjectData = {
         },
         {
           question:
-            'Verilen bilgi kartından 2 geçmiş zaman cümlesi yazın:\n• Name: Cahit Arf\n• Birth: 1910, Thessaloniki\n• Achievement: Invent the Arf invariant / Become a brilliant mathematician',
+            'Verilen zaman çizelgesinden E7.3.W1 kazanımına uygun 2 geçmiş zaman cümlesi yazın:\n• 1913 — Sabiha Gökçen / be born in Bursa\n• 1935 — attend Türkkuşu Aviation School / become the first female combat pilot',
           solution:
-            '1) Cahit Arf was born in Thessaloniki in 1910.\n2) He became a brilliant mathematician.',
-          tip: 'Şehir ve yıl birlikteyse ikisinin de önüne "in" gelir (in Thessaloniki in 1910).'
+            '1) Sabiha Gökçen was born in Bursa in 1913.\n2) She attended Türkkuşu Aviation School in 1935 and became the first female combat pilot.',
+          tip: 'Şehir ve yıl birlikteyse ikisinin de önüne "in" gelir (in Bursa in 1913).'
         }
       ],
       flashcards: [
@@ -246,64 +247,64 @@ export const ingilizceData: SubjectData = {
       id: 'ing-u4',
       unitNumber: 4,
       unitTitle: 'Unit 4: Wild Animals',
-      title: 'Yaban Hayatı, Hayvan Grupları ve Koruma (Should / Shouldn\'t)',
+      title: 'Yaban Hayatı: Geçmiş/Şimdi, Hayvan İsimleri ve Koruma (Should/Shouldn\'t)',
       emoji: '🦁',
       examWeight: 'Çok Yüksek',
       mebKazanimi:
-        'E7.4.R1, E7.4.R2 & E7.4.W1 — Yaban hayvanlarını, yaşam alanlarını ve koruma önerilerini (should/shouldn\'t) anlama ve yazma.',
+        'E7.4.R1, E7.4.R2 & E7.4.W1 — Geçmiş ve şimdiki olayları gerekçeleriyle anlama, yaban hayvanı isimlerini metinden bulma ve yaban hayatını betimleyip koruma önerisi yazma (Senaryo 1: 3 soru — En Yüksek Ağırlık!).',
       summaryPoints: [
-        'Hayvan sınıfları: Mammals (memeliler: elephant, lion, whale, dolphin, panda), Reptiles (sürüngenler: snake, crocodile, lizard, turtle), Birds (kuşlar: eagle, owl, falcon, penguin), Insects (böcekler) ve Fish (balıklar: shark).',
-        'Beslenme türleri: Carnivore (etçil: lion, tiger, eagle), Herbivore (otçil: elephant, giraffe, zebra, panda), Omnivore (hepçil: bear, chimpanzee).',
-        'Yaşam alanları (Habitats) ve vücut parçaları: jungle (balta girmemiş orman), savannah (savan), desert (çöl), forest (orman), ocean (okyanus), the Arctic (Kuzey Kutbu); trunk (fil hortumu), tusks (fil dişi), claws (pençe), fur (kürk), scales (pul), wings (kanat), beak (gaga).',
-        'Yaban hayatını korumak için tavsiye/gereklilik verirken "should / shouldn\'t + V1 (yalın fiil)" kullanılır: "We should protect wildlife and plant trees." / "We shouldn\'t hunt endangered animals or destroy their habitats."',
-        'Kritik fark: Endangered (nesli tehlikede — giant panda, snow leopard, Siberian tiger) hâlâ yaşıyor ama koruma altında; Extinct (nesli tükenmiş — dinosaurs, dodo birds, Tasmanian tigers) artık tamamen yok olmuştur.'
+        'Hayvan sınıfları (E7.4.R2): Mammals (memeliler: elephant, lion, tiger, whale, dolphin, panda, polar bear, giraffe, cheetah, camel), Reptiles (sürüngenler: snake, crocodile, lizard, sea turtle), Birds (kuşlar: eagle, owl, falcon, penguin), Insects (böcekler) ve Fish (balıklar: shark).',
+        'Beslenme türleri ve yaşam alanları (Habitats): Carnivore (etçil: lion, shark, eagle), Herbivore (otçil: elephant, giraffe, zebra, panda), Omnivore (hepçil: bear); savannah (savan), jungle (balta girmemiş orman), desert (çöl), forest (orman), ocean (okyanus), rivers (nehirler), the Arctic (Kuzey Kutbu).',
+        'Vücut parçaları: trunk (fil hortumu), tusks (fil dişi), claws (pençe), fur (kürk), scales (pul), wings (kanat), beak (gaga), tail (kuyruk), sharp teeth (keskin dişler), long neck (uzun boyun).',
+        'Geçmiş ve şimdiki olaylar + gerekçeler (E7.4.R1): Geçmişte soyu tükenenler (Extinct — dinosaurs, dodo birds, Tasmanian tigers) için Simple Past + "because" kullanılır ("Dodo birds became extinct because people hunted them."). Günümüzde nesli tehlikede olanlar (Endangered — giant pandas, Siberian tigers, African elephants) için Simple Present + "because" kullanılır ("Pandas are endangered because people cut down bamboo forests.").',
+        'Yaban hayatını betimleme ve koruma yazma (E7.4.W1): "should / shouldn\'t + V1 (yalın fiil)" kullanılır: "We should protect wildlife, plant trees and keep habitats clean." / "We shouldn\'t hunt wild animals, cut down trees or pollute the seas."'
       ],
       keyTerms: [
-        { term: 'endangered / extinct', definition: 'Nesli tehlike altında olan / Nesli tamamen tükenmiş olan.' },
-        { term: 'habitat / habitat loss', definition: 'Bir canlının doğal yaşam alanı / yaşam alanı kaybı.' },
-        { term: 'carnivore / herbivore', definition: 'Etçil (sadece et yiyen) / Otçil (sadece bitki yiyen).' },
-        { term: 'prey / hunt (overhunting)', definition: 'Av / avlamak (aşırı ve kaçak avlanma).' },
-        { term: 'survive / protect', definition: 'Hayatta kalmak / korumak.' }
+        { term: 'endangered / extinct', definition: 'Nesli tehlike altında olan (hâlâ yaşıyor) / Nesli tamamen tükenmiş olan (artık yok).' },
+        { term: 'habitat / deforestation', definition: 'Doğal yaşam alanı / ormansızlaşma (ağaçların yok edilmesi).' },
+        { term: 'carnivore / herbivore / omnivore', definition: 'Etçil (sadece et yer) / Otçil (sadece bitki yer) / Hepçil (hem et hem bitki yer).' },
+        { term: 'prey / overhunting', definition: 'Av / aşırı ve kaçak avlanma.' },
+        { term: 'survive / protect / destroy', definition: 'Hayatta kalmak / korumak / yok etmek.' }
       ],
       examTips: [
+        'DİKKAT! Senaryo 1\'deki 7 sorunun 3 TANESİ (44 puan!) bu üniteden geliyor: E7.4.R1 (geçmiş/şimdi + because), E7.4.R2 (metinden hayvan adı bulma), E7.4.W1 (hayvan betimleme + should/shouldn\'t yazma)!',
         'Hocanın Favori Tuzağı: Balina (whale) ve yunus (dolphin) okyanusta yaşar ama balık DEĞİLDİR — "mammals" (memeliler) grubundadır!',
-        '"should / shouldn\'t" sonrasında fiile ASLA "-s, -ed, -ing" veya "to" ekleme: "We should to protect" YANLIŞ → "We should protect" DOĞRU!',
-        'MEB yazılılarında (E7.4.W1) "How can we protect wild animals? Write 2 sentences." sorusu neredeyse her yıl çıkar: "We should stop overhunting." ve "We shouldn\'t cut down trees / destroy habitats." cümlelerini cepte tut!'
+        '"should / shouldn\'t" sonrasında fiile ASLA "-s, -ed, -ing" veya "to" ekleme: "We should to protect" YANLIŞ → "We should protect" DOĞRU!'
       ],
       workedExamples: [
         {
           question:
-            'Kısa bilgiyi okuyup cevaplayın:\n"Elephants are enormous mammals. They live in Africa and Asia. They are herbivores and eat leaves and grass. People hunt them illegally for their ivory tusks."\n1) What kind of animals are elephants?\n2) Why do people hunt elephants?',
+            'Kısa metni okuyup soruları cevaplayın (E7.4.R1 & E7.4.R2):\n"Dodo birds lived on Mauritius Island in the past, and they became extinct in the 17th century because sailors hunted them. Today, African elephants are endangered herbivores because people hunt them illegally for their ivory tusks."\n1) Why did dodo birds become extinct in the past?\n2) Spot two wild animals in the text: one extinct and one endangered.',
           solution:
-            '1) They are mammals (and herbivores).\n2) People hunt them illegally for their ivory tusks.',
-          tip: '"Why?" sorusuna cevap verirken "Because..." veya "for their tusks" yapısını kullanmak tam puan getirir.'
+            '1) Because sailors hunted them.\n2) Extinct: Dodo birds | Endangered: African elephants.',
+          tip: 'Metinde "in the past / became extinct" geçmişi, "Today / are endangered" bugünü anlatır!'
         },
         {
           question:
-            'Yaban hayatını korumak için "should" ve "shouldn\'t" ile birer cümle yazın.',
+            'Yaban hayatını betimleyen ve koruma önerisi veren 3 cümle yazın (E7.4.W1 — Siberian Tigers):',
           solution:
-            '1) We should protect endangered animals and keep their habitats clean.\n2) We shouldn\'t hunt wild animals or pollute the seas and forests.',
-          tip: 'Biri olumlu (should), biri olumsuz (shouldn\'t) iki net eylem yazarsan yazma rubriğinden tam puan alırsın.'
+            '1) Siberian tigers are endangered carnivores and mammals that live in snowy forests.\n2) We should protect their natural habitats and stop illegal hunting.\n3) We shouldn\'t hunt wild animals for their fur or cut down trees.',
+          tip: '1 betimleme cümlesi + 1 "should" cümlesi + 1 "shouldn\'t" cümlesi yazarsan E7.4.W1\'den kesin tam puan alırsın!'
         }
       ],
       flashcards: [
         {
           id: 'ing-fc-16',
           front: 'carnivore / herbivore / omnivore ne demektir?',
-          back: 'carnivore = etçil (lion, shark)\nherbivore = otçil (giraffe, panda)\nomnivore = hepçil (bear)',
+          back: 'carnivore = etçil (lion, shark, eagle)\nherbivore = otçil (giraffe, elephant, panda)\nomnivore = hepçil (bear)',
           tag: 'Classification'
         },
         {
           id: 'ing-fc-17',
           front: 'endangered ile extinct arasındaki fark nedir?',
-          back: 'endangered = nesli tehlikede (panda, tiger)\nextinct = nesli tamamen tükenmiş (dinosaurs, dodo birds)',
-          tag: 'Vocabulary'
+          back: 'endangered = nesli tehlikede (giant panda, Siberian tiger)\nextinct = nesli tamamen tükenmiş (dinosaurs, dodo birds, Tasmanian tigers)',
+          tag: 'E7.4.R1 Banko'
         },
         {
           id: 'ing-fc-18',
           front: 'should / shouldn\'t kuralı nasıldır?',
-          back: 'Subject + should / shouldn\'t + V1 (yalın fiil)\nÖrnek: We shouldn\'t destroy forests.',
-          tag: 'Grammar'
+          back: 'Subject + should / shouldn\'t + V1 (yalın fiil)\nÖrnek: We should protect wildlife.\nWe shouldn\'t destroy forests.',
+          tag: 'E7.4.W1 Yazma'
         },
         {
           id: 'ing-fc-19',
@@ -314,8 +315,14 @@ export const ingilizceData: SubjectData = {
         {
           id: 'ing-fc-20',
           front: 'Whale ve dolphin hangi hayvan grubundadır?',
-          back: 'Mammals (Memeliler)! Denizde yaşasalar da balık (fish) değillerdir.',
+          back: 'Mammals (Memeliler)! Denizde yaşasalar da balık (fish) veya sürüngen değillerdir.',
           tag: 'Sınav Tuzağı'
+        },
+        {
+          id: 'ing-fc-21',
+          front: 'En çok çıkan 6 yaban hayvanı ve yaşam alanı (E7.4.R2)?',
+          back: 'Cheetah & Giraffe → Savannah\nPolar bear → The Arctic\nCrocodile → Rivers / Swamps\nCamel → Desert\nGiant panda → Bamboo forests',
+          tag: 'E7.4.R2 Hayvanlar'
         }
       ]
     },
@@ -325,67 +332,61 @@ export const ingilizceData: SubjectData = {
       unitTitle: 'Unit 5: Television',
       title: 'TV Programları, Akıllı İşaretler ve Tercihler (Prefer)',
       emoji: '📺',
-      examWeight: 'Yüksek',
+      examWeight: 'Orta',
+      locked: true,
+      lockedReason: 'Senaryo 1 tablosunda yok (Unit 5 bu yazılıda çıkmıyor)',
       mebKazanimi:
         'E7.5.R1 & E7.5.R2 — Televizyon programları, izleme tercihleri (prefer) ve geçmiş olaylarla ilgili basit metinleri anlama.',
       summaryPoints: [
-        'Başlıca TV program türleri: documentary (belgesel), quiz show (bilgi yarışması), sitcom (durum komedisi), soap opera (pembe dizi), talk show (sohbet programı), reality show (gerçek yaşam programı), the news (haberler), commercials (reklamlar), series (dizi), discussion (tartışma programı).',
-        'Tercih bildirirken "prefer" kullanılır — İki temel kalıp vardır:\n• İsimle: Subject + prefer(s) + Noun 1 + to + Noun 2 (I prefer documentaries to soap operas.)\n• Fiille: Subject + prefer(s) + V-ing + to + V-ing (She prefers watching quiz shows to watching reality shows.)',
-        'Görüş bildiren sıfatlar: informative (bilgilendirici), educational (eğitici), amusing/funny (eğlenceli), exciting (heyecanlı), boring (sıkıcı), nonsensical/ridiculous (saçma).',
-        'TV Akıllı İşaretleri (TV Signs): General Audiences (genel izleyici), Violence / Horror (şiddet / korku), Negative Examples (olumsuz örnek), 7+ / 13+ / 18+ (yaş sınırı).',
-        'Sık çıkan deyim ve kelimeler: couch potato (televizyon bağımlısı, sürekli koltukta TV izleyen), remote control (uzaktan kumanda), episode (bölüm), recommend (tavsiye etmek).'
+        'Başlıca TV program türleri: documentary (belgesel), quiz show (bilgi yarışması), sitcom (durum komedisi), soap opera (pembe dizi), talk show (sohbet programı), reality show, the news (haberler), commercials (reklamlar).',
+        'Tercih bildirirken "prefer(s) + Noun/V-ing + to + Noun/V-ing" yapısı kullanılır (arada "than" değil "to" gelir).',
+        'TV Akıllı İşaretleri: General Audiences (genel izleyici), Violence / Horror (şiddet / korku), Negative Examples (olumsuz örnek), 7+ / 13+ / 18+.',
+        'Sık çıkan kelimeler: informative, educational, amusing, boring, nonsensical, couch potato, remote control, episode.'
       ],
       keyTerms: [
-        { term: 'documentary', definition: 'Belgesel — Doğa, bilim veya tarih hakkında gerçek bilgiler veren bilgilendirici program.' },
-        { term: 'sitcom / soap opera', definition: 'Durum komedisi (güldüren dizi) / Duygusal, uzun soluklu pembe dizi.' },
-        { term: 'commercials', definition: 'Reklamlar — Program aralarında ürün tanıtan kısa yayınlar.' },
-        { term: 'couch potato', definition: 'TV bağımlısı — Saatlerce koltukta oturup hareketsiz televizyon izleyen kişi.' },
-        { term: 'General Audiences', definition: 'Genel izleyici kitlesi — Ailece her yaştan kişinin izleyebileceği program işareti.' }
+        { term: 'documentary', definition: 'Belgesel — Doğa, bilim veya tarih hakkında gerçek bilgiler veren program.' },
+        { term: 'sitcom / soap opera', definition: 'Durum komedisi / Uzun soluklu pembe dizi.' },
+        { term: 'couch potato', definition: 'Televizyon bağımlısı — Saatlerce hareketsiz TV izleyen kişi.' }
       ],
       examTips: [
-        'Hocanın EN SEVDİĞİ TUZAK: "prefer" yapısında iki şeyi kıyaslarken ASLA "than" kullanma! Her zaman "to" gelir: "I prefer sitcoms TO commercials."',
-        'Özne "He / She / It" olduğunda "prefer" fiiline "-s" eklemeyi unutma (Ali prefers...) ve fiil geliyorsa her iki fiile de "-ing" koy (watching ... to watching ...).',
-        'Okuma sorularında "test general knowledge / answer questions" görürsen → quiz show; "real facts about wild animals" görürsen → documentary; "makes me laugh" görürsen → sitcom / comedy!'
+        'Bu ünite okulunuzun 1. Dönem 2. Yazılı Senaryo 1 tablosunda yer almamaktadır.',
+        '2. dönem çalışmalarında "prefer ... to ..." kuralını (asla "than" kullanmadan) tekrar edebilirsin.'
       ],
       workedExamples: [
         {
-          question:
-            'Tablodaki işaretlere göre "prefer" kullanarak 2 tam cümle yazın:\n• Ece: Documentaries (✓) / Soap operas (✗)\n• Berat: Watch quiz shows (✓) / Watch commercials (✗)',
-          solution:
-            '1) Ece prefers documentaries to soap operas.\n2) Berat prefers watching quiz shows to watching commercials.',
-          tip: 'Hem Ece hem Berat tekil özne (she/he) olduğu için "prefers" yazdık; ikinci cümlede fiil olduğu için "watching ... to watching" kalıbını kullandık!'
+          question: 'Ece: Documentaries (✓) / Soap operas (✗) → "prefer" ile cümle kurun.',
+          solution: 'Ece prefers documentaries to soap operas.',
+          tip: 'Unit 5 bu yazılı için kapalıdır.'
         },
         {
-          question:
-            'Diyaloğu okuyup soruyu cevaplayın:\n"Kaan: Did you watch the football match last night?\nBora: No, I didn\'t. I watched a great documentary about penguins because I think documentaries are educational."\nSoru: Why does Bora prefer documentaries?',
-          solution:
-            'Because he thinks documentaries are educational.',
-          tip: 'Metinde "I" ile söylenen ifadeyi üçüncü kişiye (he) çevirirken "thinks" (-s takısı) yapmayı unutma.'
+          question: 'Berat: Watch quiz shows (✓) / Watch commercials (✗) → "prefer" ile cümle kurun.',
+          solution: 'Berat prefers watching quiz shows to watching commercials.',
+          tip: 'Unit 5 bu yazılı için kapalıdır.'
         }
       ],
       flashcards: [
         {
-          id: 'ing-fc-21',
+          id: 'ing-fc-22',
           front: '"prefer" ile fiil kullanırken formül nedir?',
-          back: 'prefer(s) + V-ing + TO + V-ing\nÖrnek: She prefers watching sitcoms to watching the news.\n(ASLA "than" kullanılmaz!)',
+          back: 'prefer(s) + V-ing + TO + V-ing\n(ASLA "than" kullanılmaz!)',
           tag: 'Grammar'
         },
         {
-          id: 'ing-fc-22',
+          id: 'ing-fc-23',
           front: 'documentary / quiz show / sitcom / commercials',
-          back: 'documentary = belgesel\nquiz show = bilgi yarışması\nsitcom = durum komedisi\ncommercials = reklamlar',
+          back: 'documentary = belgesel, quiz show = bilgi yarışması, sitcom = durum komedisi, commercials = reklamlar',
           tag: 'TV Genres'
         },
         {
-          id: 'ing-fc-23',
+          id: 'ing-fc-24',
           front: 'couch potato & remote control ne demektir?',
           back: 'couch potato = televizyon bağımlısı\nremote control = uzaktan kumanda',
           tag: 'Vocabulary'
         },
         {
-          id: 'ing-fc-24',
+          id: 'ing-fc-25',
           front: 'Başlıca TV Akıllı İşaretlerinin İngilizcesi?',
-          back: 'General Audiences (Genel izleyici)\nViolence / Horror (Şiddet / Korku)\nNegative Examples (Olumsuz örnekler)',
+          back: 'General Audiences, Violence / Horror, Negative Examples',
           tag: 'TV Signs'
         }
       ]
@@ -421,14 +422,20 @@ export const ingilizceData: SubjectData = {
     {
       id: 'ing-pq-3',
       topicId: 'ing-u1',
-      type: 'true_false',
-      difficulty: 'kolay',
+      type: 'mcq',
+      difficulty: 'orta',
       prompt:
-        'True or False?\nWe ask "What does she look like?" when we want to learn about a person\'s physical appearance (height, hair, eyes).',
-      correctBool: true,
-      hint: '"look" fiili "görünmek" anlamına gelir.',
+        'Read the text and answer the question (E7.1.R1):\n"Kaan and Berk are brothers. Kaan is taller and slimmer than Berk. Berk is more outgoing than Kaan because he loves talking to new people and making friends easily. However, Kaan is more punctual than Berk because he always arrives on time."\n\nWhy is Berk more outgoing than Kaan?',
+      options: [
+        'Because he is taller and slimmer than Kaan.',
+        'Because he always arrives on time for school.',
+        'Because he loves talking to new people and making friends easily.',
+        'Because he is very shy and quiet.'
+      ],
+      correctIndex: 2,
+      hint: 'Metinde "more outgoing" ifadesinin hemen arkasındaki "because" gerekçesine bak!',
       explanation:
-        'Doğru! "What does she look like?" dış görünüşü (tall, slim, curly hair, blue eyes vb.) sorar. Kişiliği sormak için ise "What is she like?" kullanılır.'
+        'Metinde açıkça "Berk is more outgoing than Kaan because he loves talking to new people and making friends easily." yazmaktadır.'
     },
     {
       id: 'ing-pq-4',
@@ -470,7 +477,7 @@ export const ingilizceData: SubjectData = {
       type: 'fill_blank',
       difficulty: 'orta',
       prompt:
-        'Complete the sentence in Simple Present Tense:\n"Kerem loves water sports. He usually ________ (go) swimming on Saturdays."',
+        'Complete the sentence in Simple Present Tense (E7.2.W1):\n"Kerem loves water sports. He usually ________ (go) swimming on Saturdays."',
       acceptedAnswers: ['goes'],
       blankPlaceholder: 'Fiilin doğru çekimini yazın',
       hint: 'Özne "He" (3. tekil şahıs) ve cümle Simple Present Tense (geniş zaman)!',
@@ -479,11 +486,23 @@ export const ingilizceData: SubjectData = {
     },
     {
       id: 'ing-pq-7',
+      topicId: 'ing-u2',
+      type: 'true_false',
+      difficulty: 'orta',
+      prompt:
+        'True or False? (E7.2.W1)\nThe sentence "She goes always jogging before school." has the CORRECT word order for frequency adverbs.',
+      correctBool: false,
+      hint: '"always" gibi sıklık zarfları ana fiilden ÖNCE mi gelir, SONRA mı?',
+      explanation:
+        'Yanlış! "always, usually, often, sometimes, rarely, never" sıklık zarfları ana fiilden ÖNCE gelir. Doğrusu: "She always goes jogging before school."'
+    },
+    {
+      id: 'ing-pq-8',
       topicId: 'ing-u3',
       type: 'mcq',
       difficulty: 'orta',
       prompt:
-        'Read the short biography and answer the question:\n"Prof. Dr. Aziz Sancar was born in Savur, Mardin in 1946. He graduated from Istanbul University Faculty of Medicine in 1969. Later, he moved to the USA and did important research on DNA repair. He won the Nobel Prize in Chemistry in 2015."\n\nWhich question DOES NOT have an answer in the text?',
+        'Read the short biography and answer the question (E7.3.R1):\n"Prof. Dr. Aziz Sancar was born in Savur, Mardin in 1946. He graduated from Istanbul University Faculty of Medicine in 1969. Later, he moved to the USA and did important research on DNA repair. He won the Nobel Prize in Chemistry in 2015."\n\nWhich question DOES NOT have an answer in the text?',
       options: [
         'Where was Aziz Sancar born?',
         'When did he graduate from university?',
@@ -491,12 +510,12 @@ export const ingilizceData: SubjectData = {
         'Which prize did he win in 2015?'
       ],
       correctIndex: 2,
-      hint: 'Metinde doğum yeri, mezuniyet yılı ve Nobel ödülü geçiyor; peki ailesi veya çocuk sayısı geçiyor mu?',
+      hint: 'Metinde doğum yeri, mezuniyet yılı ve Nobel ödülü geçiyor; peki çocuk sayısı geçiyor mu?',
       explanation:
         'Metinde doğum yeri (Savur, Mardin), mezuniyet yılı (1969) ve 2015\'te kazandığı ödül (Nobel Prize in Chemistry) yer alıyor; ancak çocuk sayısından söz edilmiyor.'
     },
     {
-      id: 'ing-pq-8',
+      id: 'ing-pq-9',
       topicId: 'ing-u3',
       type: 'fill_blank',
       difficulty: 'orta',
@@ -509,7 +528,7 @@ export const ingilizceData: SubjectData = {
         '"win" (kazanmak) fiilinin Simple Past (V2) hâli düzensizdir ve "won" şeklinde yazılır.'
     },
     {
-      id: 'ing-pq-9',
+      id: 'ing-pq-10',
       topicId: 'ing-u3',
       type: 'true_false',
       difficulty: 'orta',
@@ -521,7 +540,7 @@ export const ingilizceData: SubjectData = {
         'Yanlış! Simple Past Tense soru ve olumsuz cümlelerinde "did / didn\'t" kullanıldığı için ana fiil daima yalın (V1) olur. Doğrusu: "Did Nikola Tesla invent the radio?"'
     },
     {
-      id: 'ing-pq-10',
+      id: 'ing-pq-11',
       topicId: 'ing-u3',
       type: 'mcq',
       difficulty: 'zor',
@@ -534,7 +553,7 @@ export const ingilizceData: SubjectData = {
         '"May 19th, 1919" içinde gün (19th) geçtiği için "on" edatı alır; "1923" ise sadece yıl olduğu için "in" edatı alır. Doğru cevap: "on / in".'
     },
     {
-      id: 'ing-pq-11',
+      id: 'ing-pq-12',
       topicId: 'ing-u3',
       type: 'matching',
       difficulty: 'orta',
@@ -550,12 +569,30 @@ export const ingilizceData: SubjectData = {
         'Doğru eşleştirmeler: grow up → grew up (büyümek), become → became (olmak), write → wrote (yazmak), leave → left (ayrılmak).'
     },
     {
-      id: 'ing-pq-12',
+      id: 'ing-pq-13',
+      topicId: 'ing-u3',
+      type: 'mcq',
+      difficulty: 'zor',
+      prompt:
+        'Read the timeline about Marie Curie and choose the CORRECT statement (E7.3.R1):\n• 1867: Born in Warsaw, Poland\n• 1898: Discovered radium and polonium\n• 1903: Won the Nobel Prize in Physics\n• 1911: Won the Nobel Prize in Chemistry',
+      options: [
+        'She was born in Poland in nineteen eighty-seven.',
+        'She discovered radium after she won the Nobel Prize in Physics.',
+        'She won her second Nobel Prize in nineteen eleven (1911).',
+        'She only won one Nobel Prize in her lifetime.'
+      ],
+      correctIndex: 2,
+      hint: 'Yılları sırasıyla kontrol et: 1867 (eighteen sixty-seven), 1898, 1903, 1911 (nineteen eleven).',
+      explanation:
+        'Marie Curie 1903\'te Fizik, 1911\'de (nineteen eleven) Kimya alanında ikinci Nobel Ödülü\'nü kazandı. Bu nedenle C seçeneği doğrudur.'
+    },
+    {
+      id: 'ing-pq-14',
       topicId: 'ing-u4',
       type: 'mcq',
       difficulty: 'kolay',
       prompt:
-        'Read the clues and guess the wild animal:\n"I am a huge mammal. I live in Africa and Asia. I am a herbivore. I have got big ears, a long trunk and ivory tusks."\n\nWhich animal is it?',
+        'Read the clues and spot the wild animal (E7.4.R2):\n"I am a huge mammal. I live in Africa and Asia. I am a herbivore. I have got big ears, a long trunk and ivory tusks."\n\nWhich animal is it?',
       options: ['Crocodile', 'Giraffe', 'Elephant', 'Eagle'],
       correctIndex: 2,
       hint: '"trunk" (hortum) ve "ivory tusks" (fil dişi) hangi hayvanın özellikleridir?',
@@ -563,12 +600,12 @@ export const ingilizceData: SubjectData = {
         'Büyük kulaklar, uzun hortum (trunk) ve fildişleri (tusks) olan devasa otçul memeli hayvan "Elephant" (fil)dir.'
     },
     {
-      id: 'ing-pq-13',
+      id: 'ing-pq-15',
       topicId: 'ing-u4',
       type: 'mcq',
       difficulty: 'orta',
       prompt:
-        'Which of the following is NOT a good suggestion to protect wild animals?',
+        'Which of the following is NOT a good suggestion to protect wild animals (E7.4.W1)?',
       options: [
         'We should protect endangered animals\' habitats.',
         'We shouldn\'t pollute rivers, lakes and oceans.',
@@ -581,7 +618,7 @@ export const ingilizceData: SubjectData = {
         '"We should cut down more trees" (Daha fazla ağaç kesmeliyiz) yaban hayatına zarar verir; tam tersine ağaç kesmemeliyiz (shouldn\'t cut down trees).'
     },
     {
-      id: 'ing-pq-14',
+      id: 'ing-pq-16',
       topicId: 'ing-u4',
       type: 'true_false',
       difficulty: 'kolay',
@@ -593,7 +630,7 @@ export const ingilizceData: SubjectData = {
         'Doğru! "Extinct" nesli tamamen tükenmiş demektir. Dinozorlar ve dodo kuşları artık dünyada yaşamayan soyu tükenmiş türlerdir.'
     },
     {
-      id: 'ing-pq-15',
+      id: 'ing-pq-17',
       topicId: 'ing-u4',
       type: 'fill_blank',
       difficulty: 'orta',
@@ -606,7 +643,7 @@ export const ingilizceData: SubjectData = {
         'Vahşi hayvanların hayatta kalmak için ormanlara ihtiyacı vardır; bu yüzden yaşam alanlarını yok etmemeliyiz → "shouldn\'t" (should not).'
     },
     {
-      id: 'ing-pq-16',
+      id: 'ing-pq-18',
       topicId: 'ing-u4',
       type: 'matching',
       difficulty: 'zor',
@@ -619,355 +656,326 @@ export const ingilizceData: SubjectData = {
       ],
       hint: 'Carnivore = etçil, prey = av demektir.',
       explanation:
-        'Carnivore (etçil: sadece et yer), Habitat (doğal yaşam alanı), Endangered (yok olma/nesli tükenme tehlikesi altında), Prey (başka bir hayvanın avladığı canlı).'
-    },
-    {
-      id: 'ing-pq-17',
-      topicId: 'ing-u5',
-      type: 'mcq',
-      difficulty: 'orta',
-      prompt:
-        'Choose the grammatically CORRECT sentence about TV preferences:',
-      options: [
-        'Efe prefer watching sitcoms than watching the news.',
-        'Efe prefers watch sitcoms to watch the news.',
-        'Efe prefers watching sitcoms to watching the news.',
-        'Efe prefers watching sitcoms than watch the news.'
-      ],
-      correctIndex: 2,
-      hint: 'Kuralı hatırla: He/She + prefers + V-ing + TO + V-ing!',
-      explanation:
-        '"Efe" 3. tekil şahıs olduğu için "prefers" olur; prefer yapısında fiiller "-ing" alır ve arada asla "than" değil "to" kullanılır: "Efe prefers watching sitcoms to watching the news."'
-    },
-    {
-      id: 'ing-pq-18',
-      topicId: 'ing-u5',
-      type: 'mcq',
-      difficulty: 'zor',
-      prompt:
-        'Read the speech bubble and choose the TV programme Tuna wants to watch:\n"Tuna: I love testing my general knowledge and answering interesting questions with my family in the evenings. I think this kind of programme is both exciting and educational!"',
-      options: ['Soap opera', 'Commercials', 'Quiz show', 'Horror film'],
-      correctIndex: 2,
-      hint: '"testing my general knowledge" (genel kültürümü test etmek) ve "answering questions" (soruları yanıtlamak) hangi programdır?',
-      explanation:
-        'Genel kültür test edilen, soru-cevap şeklinde ilerleyen eğitici ve heyecanlı program "Quiz show" (bilgi yarışması)dur.'
+        'Carnivore (etçil: sadece et yer), Habitat (doğal yaşam alanı), Endangered (nesli tükenme tehlikesi altında), Prey (başka bir hayvanın avladığı canlı).'
     },
     {
       id: 'ing-pq-19',
-      topicId: 'ing-u5',
-      type: 'true_false',
-      difficulty: 'zor',
+      topicId: 'ing-u4',
+      type: 'mcq',
+      difficulty: 'orta',
       prompt:
-        'True or False?\nA "couch potato" is a very sporty person who exercises outdoors every day.',
-      correctBool: false,
-      hint: '"couch" koltuk demektir — sürekli koltukta oturan biri sportif midir?',
+        'Read the short text about past events and answer the question (E7.4.R1):\n"Dodo birds lived on Mauritius Island in the 1600s. They couldn\'t fly, so they built their nests on the ground. They became extinct in the 17th century because sailors hunted them and destroyed their nests."\n\nWhy did dodo birds become extinct?',
+      options: [
+        'Because they flew away to another continent.',
+        'Because sailors hunted them and destroyed their nests.',
+        'Because there was no water in the ocean.',
+        'Because they only ate bamboo trees.'
+      ],
+      correctIndex: 1,
+      hint: 'Metindeki "became extinct ... because..." kısmını oku!',
       explanation:
-        'Yanlış! "Couch potato", saatlerce koltukta oturup hareketsiz televizyon izleyen (TV bağımlısı) kişi demektir.'
+        'Metinde dodo kuşlarının 17. yüzyılda neslinin tükenme nedeni açıkça verilmiş: "because sailors hunted them and destroyed their nests."'
     },
     {
       id: 'ing-pq-20',
-      topicId: 'ing-u5',
+      topicId: 'ing-u4',
+      type: 'mcq',
+      difficulty: 'zor',
+      prompt:
+        'Read the wildlife report and spot the animal described (E7.4.R2):\n"During our virtual safari, we saw a camel in the desert, a crocodile in a river, a polar bear in the Arctic, and a cheetah in the African savannah. The cheetah is the fastest land carnivore, and it can run over 100 km/h to catch its prey."\n\nWhich animal in the text is a fast carnivore living in the African savannah?',
+      options: ['Camel', 'Crocodile', 'Polar bear', 'Cheetah'],
+      correctIndex: 3,
+      hint: 'Metinde "African savannah" ve "fastest land carnivore" ipuçları hangi hayvan için verilmiş?',
+      explanation:
+        'Afrika savanında yaşayan ve saatte 100 km\'nin üzerinde koşabilen en hızlı kara etçili "Cheetah" (çita)dır.'
+    },
+    {
+      id: 'ing-pq-21',
+      topicId: 'ing-u4',
+      type: 'true_false',
+      difficulty: 'zor',
+      prompt:
+        'True or False?\n"Whales and dolphins live in the ocean, so they are reptiles, not mammals."',
+      correctBool: false,
+      hint: 'Balina ve yunuslar hangi hayvan sınıfındadır?',
+      explanation:
+        'Yanlış! Balinalar (whales) ve yunuslar (dolphins) okyanusta yaşasalar da sürüngen veya balık değil, memeliler (mammals) grubundadır.'
+    },
+    {
+      id: 'ing-pq-22',
+      topicId: 'ing-u4',
       type: 'matching',
       difficulty: 'kolay',
-      prompt: 'Match each TV programme with its description:',
+      prompt: 'Match each wild animal with its class and habitat (E7.4.R2):',
       pairs: [
-        { left: 'Documentary', right: 'Gives real facts about nature, science or history' },
-        { left: 'Sitcom', right: 'A funny comedy series about daily life' },
-        { left: 'Commercials', right: 'Short advertisements between programmes' },
-        { left: 'The news', right: 'Reports current events from around the world' }
+        { left: 'Polar bear', right: 'Mammal living in the Arctic' },
+        { left: 'Crocodile', right: 'Reptile living in rivers and swamps' },
+        { left: 'Eagle', right: 'Bird with sharp claws and strong wings' },
+        { left: 'Shark', right: 'Carnivore fish living in the ocean' }
       ],
-      hint: 'Commercials = reklamlar, sitcom = durum komedisi.',
+      hint: 'Polar = kutup (the Arctic), reptile = sürüngen (crocodile).',
       explanation:
-        'Documentary (belgesel), Sitcom (komedi dizisi), Commercials (reklamlar), The news (güncel olayları aktaran haberler).'
+        'Polar bear (Kuzey Kutbu memelisi), Crocodile (nehir/bataklık sürüngeni), Eagle (keskin pençeli ve güçlü kanatlı kuş), Shark (okyanusta yaşayan etçil balık).'
     }
   ],
   examScenarios: [
     {
       id: 'ing-exam-1',
-      title: 'MEB Senaryo 1 - Açık Uçlu & Klasik Yazılı',
-      subtitle: 'MEB ÖDSGM ortak yazılı formatında 8 açık uçlu ve kısa cevaplı soru',
+      title: 'MEB Senaryo 1 (Okul Sınavı) — Prova 1 (7 Soru • 100 Puan)',
+      subtitle: 'Okulunuzun Senaryo 1 tablosuyla birebir uyumlu 7 açık uçlu ve kısa cevaplı soru (Unit 1–4)',
       durationMinutes: 40,
       difficulty: 'Standart MEB',
       scenarioNote:
-        'MEB 7. Sınıf İngilizce 1. Dönem 2. Yazılı konu-soru dağılım tablosundaki E7.1–E7.5 kazanımlarına göre (ağırlık: Biographies, Wild Animals, Television) hazırlanmış tam 100 puanlık klasik sınav.',
+        'Resmi 7. Sınıf İngilizce 1. Dönem 2. Ortak Yazılı Senaryo 1 dağılımı: E7.1.R1 (1), E7.2.W1 (1), E7.3.R1 (1), E7.3.W1 (1), E7.4.R1 (1), E7.4.R2 (1), E7.4.W1 (1) — Toplam 7 soru, 100 puan. Unit 5 (Television) kapsam dışıdır.',
       questions: [
         {
           id: 'ing-e1-q1',
           number: 1,
-          points: 12,
-          kazanim: 'E7.1.W1 — Dış görünüş ve kişilik karşılaştırmaları (Comparatives)',
-          format: 'short_answer',
+          points: 14,
+          kazanim: 'E7.1.R1 — Dış görünüş, kişilik ve karşılaştırmalarla ilgili gerekçeli metni anlama',
+          format: 'open_ended',
           prompt:
-            'Look at the chart and write TWO comparative sentences about Arda and Mert.\n• Height: Arda (165 cm) / Mert (158 cm) → use "tall"\n• Personality: Arda (rarely shares) / Mert (always shares his things) → use "generous"',
+            'Read the text and answer the questions in full sentences:\n"Defne and İpek are twin sisters, but they are very different. Defne is taller and slimmer than İpek. İpek is more outgoing than Defne because she loves making new friends, whereas Defne is a bit shy. However, Defne is more punctual than İpek because she never arrives late for school."\n\n1) How does Defne look compared to İpek?\n2) Why is İpek more outgoing than Defne, and who is more punctual?',
           modelAnswer:
-            '1) Arda is taller than Mert.\n2) Mert is more generous than Arda.',
+            '1) Defne is taller and slimmer than İpek.\n2) İpek is more outgoing than Defne because she loves making new friends. Defne is more punctual than İpek.',
           rubricItems: [
-            { label: 'Kısa sıfatla doğru karşılaştırma cümlesi (Arda is taller than Mert.)', points: 6 },
-            { label: 'Uzun sıfatla doğru karşılaştırma cümlesi (Mert is more generous than Arda.)', points: 6 }
+            { label: '1. soru: Fiziksel görünüş karşılaştırmasını doğru yazma (taller and slimmer than İpek)', points: 7 },
+            { label: '2. soru: Gerekçeyi ("because she loves making new friends") ve daha dakik olan kişiyi (Defne) doğru yazma', points: 7 }
           ],
-          hint: '"tall" kısa sıfattır (-er than); "generous" uzun sıfattır (more ... than).'
+          hint: '1. soruda dış görünüş (taller, slimmer), 2. soruda "because" gerekçesi ve "punctual" bilgisini bul.'
         },
         {
           id: 'ing-e1-q2',
           number: 2,
-          points: 12,
-          kazanim: 'E7.2.R1 — Spor rutinleri ve ekipmanlarla ilgili basit metni anlama',
+          points: 14,
+          kazanim: 'E7.2.W1 — Sıklık zarfları kullanarak spor rutinleri hakkında cümleler yazma',
           format: 'open_ended',
           prompt:
-            'Read the text and answer the questions in full sentences:\n"Elif is a 7th-grade student and she loves sports. She goes swimming on Tuesdays and Thursdays. She always takes her goggles and swimsuit with her. She never plays football because she thinks it is tiring."\n\n1) How often does Elif go swimming?\n2) What equipment does Elif need for swimming?',
+            'Look at Kerem\'s weekly sports table and write THREE full sentences about his routines using frequency adverbs / expressions (always, twice a week, never):\n• Go jogging: Every morning (100%)\n• Go swimming: Tuesdays and Fridays\n• Play football: 0 days',
           modelAnswer:
-            '1) She goes swimming twice a week (on Tuesdays and Thursdays).\n2) She needs goggles and a swimsuit.',
+            '1) Kerem always goes jogging in the morning.\n2) He goes swimming twice a week.\n3) He never plays football.',
           rubricItems: [
-            { label: '1. soru: Sıklık ifadesini doğru bulma ve yazma (twice a week / on Tuesdays and Thursdays)', points: 6 },
-            { label: '2. soru: İki ekipmanı da doğru yazma (goggles and swimsuit)', points: 6 }
+            { label: '1. cümle: "always" doğru yerde + 3. tekil şahıs fiili (always goes jogging)', points: 5 },
+            { label: '2. cümle: "twice a week" cümle sonunda + doğru fiil (goes swimming twice a week)', points: 5 },
+            { label: '3. cümle: "never" ile doğru yapı (never plays football — doesn\'t kullanmadan)', points: 4 }
           ],
-          hint: 'Salı ve Perşembe = haftada iki kez (twice a week).'
+          hint: '"always" ve "never" ana fiilden ÖNCE, "twice a week" cümlenin SONUNDA gelir; Kerem = he olduğu için fiile "-s/-es" ekle!'
         },
         {
           id: 'ing-e1-q3',
           number: 3,
-          points: 15,
-          kazanim: 'E7.3.R1 — Biyografi metninde isim, tarih ve belirli bilgileri bulma',
+          points: 14,
+          kazanim: 'E7.3.R1 — Geçmiş olaylarla ilgili metinde isim ve tarihleri bulma',
           format: 'open_ended',
           prompt:
-            'Read the biography of Prof. Dr. Aziz Sancar and answer the questions:\n"Aziz Sancar was born in Savur, Mardin in 1946. He was a very hardworking student. He graduated from Istanbul University Faculty of Medicine in 1969. Then he moved to the USA to study biochemistry. In 2015, he won the Nobel Prize in Chemistry for his studies on DNA repair."\n\n1) Where and when was Aziz Sancar born?\n2) Which university did he graduate from?\n3) When did he win the Nobel Prize in Chemistry?',
+            'Read the biography of Prof. Dr. Aziz Sancar and answer the questions:\n"Aziz Sancar was born in Savur, Mardin in 1946. He was a very hardworking student. He graduated from Istanbul University Faculty of Medicine in 1969. Then he moved to the USA in 1971 to study biochemistry. In 2015, he won the Nobel Prize in Chemistry for his studies on DNA repair."\n\n1) Where and when was Aziz Sancar born?\n2) Which university did he graduate from and in which year?\n3) Which prize did he win in 2015?',
           modelAnswer:
-            '1) He was born in Savur, Mardin in 1946.\n2) He graduated from Istanbul University (Faculty of Medicine).\n3) He won the Nobel Prize in Chemistry in 2015.',
+            '1) He was born in Savur, Mardin in 1946.\n2) He graduated from Istanbul University (Faculty of Medicine) in 1969.\n3) He won the Nobel Prize in Chemistry in 2015.',
           rubricItems: [
-            { label: '1. soru: Doğum yeri ve yılını eksiksiz yazma (Savur, Mardin / 1946)', points: 5 },
-            { label: '2. soru: Mezun olduğu üniversiteyi Simple Past ile yazma (graduated from Istanbul University)', points: 5 },
-            { label: '3. soru: Nobel ödülü yılını doğru yazma (won ... in 2015)', points: 5 }
+            { label: '1. soru: Doğum yeri ve yılını doğru yazma (Savur, Mardin / 1946)', points: 5 },
+            { label: '2. soru: Üniversite adı ve mezuniyet yılını doğru yazma (Istanbul University / 1969)', points: 5 },
+            { label: '3. soru: Kazandığı ödülü doğru yazma (the Nobel Prize in Chemistry)', points: 4 }
           ],
           hint: 'Sorular geçmiş zamanda (was / did) sorulduğu için cevaplarda V2 (was born, graduated, won) kullan.'
         },
         {
           id: 'ing-e1-q4',
           number: 4,
-          points: 15,
-          kazanim: 'E7.3.W1 — Geçmiş olaylar hakkında kısa biyografi cümleleri yazma',
+          points: 14,
+          kazanim: 'E7.3.W1 — Geçmiş olaylar hakkında kısa ve basit biyografi raporu yazma',
           format: 'open_ended',
           prompt:
-            'Use the timeline notes below to write THREE sentences about Marie Curie in Simple Past Tense:\n• 1867 — be born in Warsaw, Poland\n• 1898 — discover radium\n• 1903 — win the Nobel Prize in Physics',
+            'Use the timeline notes below to write a short biography report (THREE sentences in Simple Past Tense) about Marie Curie:\n• 1867 — be born in Warsaw, Poland\n• 1898 — discover radium\n• 1903 — win the Nobel Prize in Physics',
           modelAnswer:
             '1) Marie Curie was born in Warsaw, Poland in 1867.\n2) She discovered radium in 1898.\n3) She won the Nobel Prize in Physics in 1903.',
           rubricItems: [
             { label: '1. cümle: "was born" ve doğru edatlar (in Warsaw, Poland in 1867)', points: 5 },
             { label: '2. cümle: Düzenli fiilin doğru V2 çekimi (discovered radium in 1898)', points: 5 },
-            { label: '3. cümle: Düzensiz fiilin doğru V2 çekimi (won the Nobel Prize in Physics in 1903)', points: 5 }
+            { label: '3. cümle: Düzensiz fiilin doğru V2 çekimi (won the Nobel Prize in Physics in 1903)', points: 4 }
           ],
           hint: 'be born → was born, discover → discovered, win → won; yılların önüne "in" koy!'
         },
         {
           id: 'ing-e1-q5',
           number: 5,
-          points: 12,
-          kazanim: 'E7.4.R1 — Yaban hayatı metninde gerekçe ve açıklamaları anlama',
+          points: 15,
+          kazanim: 'E7.4.R1 — Geçmiş ve şimdiki olayları açıklama ve gerekçeleriyle anlama',
           format: 'open_ended',
           prompt:
-            'Read the paragraph about giant pandas and answer the questions:\n"Giant pandas are black and white mammals. They live in the bamboo forests of China. They are herbivores and they eat bamboo almost all day. Today, giant pandas are endangered because people cut down bamboo forests and destroy their habitats."\n\n1) Where do giant pandas live and what do they eat?\n2) Why are giant pandas endangered?',
+            'Read the paragraph about wild animals in the past and today, then answer the questions:\n"Millions of years ago, dinosaurs lived on Earth, and dodo birds lived on Mauritius Island in the 1600s. Both species became extinct because of climate change and overhunting. Today, giant pandas are endangered mammals in China because people cut down bamboo forests and destroy their habitats."\n\n1) Why did dinosaurs and dodo birds become extinct in the past?\n2) Where do giant pandas live today?\n3) Why are giant pandas endangered today?',
           modelAnswer:
-            '1) They live in the bamboo forests of China, and they eat bamboo.\n2) They are endangered because people cut down bamboo forests and destroy their habitats.',
+            '1) They became extinct because of climate change and overhunting.\n2) They live in the bamboo forests of China.\n3) They are endangered because people cut down bamboo forests and destroy their habitats.',
           rubricItems: [
-            { label: '1. soru: Yaşam alanı (bamboo forests of China) ve beslenme (bamboo) bilgisini doğru yazma', points: 6 },
-            { label: '2. soru: Nesillerinin tehlikede olma sebebini doğru yazma (cutting down bamboo forests / destroying habitats)', points: 6 }
+            { label: '1. soru: Geçmişte soyu tükenme gerekçelerini doğru yazma (climate change and overhunting)', points: 5 },
+            { label: '2. soru: Dev pandaların yaşam alanını doğru yazma (bamboo forests / China)', points: 5 },
+            { label: '3. soru: Günümüzde nesillerinin tehlikede olma sebebini doğru yazma (cutting down bamboo forests / destroying habitats)', points: 5 }
           ],
-          hint: '2. soruda metindeki "because..." ile başlayan gerekçe bölümüne odaklan.'
+          hint: '"in the past" geçmişteki soyu tükenenleri, "Today" bugünkü tehlike altındaki pandaları anlatır.'
         },
         {
           id: 'ing-e1-q6',
           number: 6,
-          points: 12,
-          kazanim: 'E7.4.W1 — Yaban hayatını korumaya yönelik öneri cümleleri yazma',
-          format: 'open_ended',
+          points: 14,
+          kazanim: 'E7.4.R2 — Basit metinlerde yaban hayvanlarının isimlerini tespit etme',
+          format: 'short_answer',
           prompt:
-            'How can we protect wild animals? Write TWO sentences: one with "should" and one with "shouldn\'t".',
+            'Read the wildlife magazine paragraph and spot the FOUR wild animal names matching the clues below:\n"In the African savannah, the fastest land animal is the cheetah, and the tallest herbivore with a very long neck is the giraffe. In the rivers of Africa, the dangerous reptile with sharp teeth and green scales is the crocodile. In the icy Arctic, the white carnivore mammal that hunts seals is the polar bear."\n\nWrite the wild animal name from the text for each clue:\na) Fastest land animal: ______________\nb) Tallest herbivore with a long neck: ______________\nc) Dangerous reptile with green scales: ______________\nd) White carnivore mammal in the Arctic: ______________',
           modelAnswer:
-            '1) We should protect wild animals\' habitats and plant more trees.\n2) We shouldn\'t hunt endangered animals or pollute the environment.',
+            'a) cheetah\nb) giraffe\nc) crocodile\nd) polar bear',
           rubricItems: [
-            { label: '"should + V1" ile anlamlı ve dilbilgisi doğru bir koruma önerisi yazma', points: 6 },
-            { label: '"shouldn\'t + V1" ile anlamlı ve dilbilgisi doğru bir yasak/uyarı önerisi yazma', points: 6 }
+            { label: 'a) cheetah doğru tespit ve yazım', points: 4 },
+            { label: 'b) giraffe doğru tespit ve yazım', points: 4 },
+            { label: 'c) crocodile doğru tespit ve yazım', points: 3 },
+            { label: 'd) polar bear doğru tespit ve yazım', points: 3 }
           ],
-          hint: '"should" ve "shouldn\'t" kelimelerinden sonra fiili yalın (protect, plant, hunt, pollute) kullan.'
+          hint: 'Her ipucunun metinde hangi hayvan adını tanımladığına dikkat edip doğru İngilizce yazılışıyla aktar.'
         },
         {
           id: 'ing-e1-q7',
           number: 7,
-          points: 12,
-          kazanim: 'E7.5.R1 — Tercihleri "prefer ... to ..." yapısıyla ifade etme',
+          points: 15,
+          kazanim: 'E7.4.W1 — Yaban hayatını betimleyen ve koruma önerisi içeren kısa metin yazma',
           format: 'open_ended',
           prompt:
-            'Look at Can\'s and Zeynep\'s TV preferences and write ONE sentence for each person using "prefer(s) ... to ...":\n• Can: Documentaries (✓) / Reality shows (✗)\n• Zeynep: Watch quiz shows (✓) / Watch soap operas (✗)',
+            'Use the fact box below to write a short wildlife paragraph (at least 3 sentences) about African Elephants AND give two protection rules (one with "should" and one with "shouldn\'t"):\n• Class & Diet: Mammal / Herbivore (leaves, grass)\n• Habitat & Appearance: African savannah / enormous, long trunk, ivory tusks\n• Protection: protect their habitat (should) / hunt them for their tusks (shouldn\'t)',
           modelAnswer:
-            '1) Can prefers documentaries to reality shows.\n2) Zeynep prefers watching quiz shows to watching soap operas.',
+            'African elephants are enormous mammals and herbivores that live in the African savannah. They eat leaves and grass, and they have got a long trunk and ivory tusks. We should protect their natural habitats. We shouldn\'t hunt elephants for their ivory tusks.',
           rubricItems: [
-            { label: 'Can için doğru yapı (Can prefers documentaries to reality shows.)', points: 6 },
-            { label: 'Zeynep için fiille doğru yapı (Zeynep prefers watching quiz shows to watching soap operas.)', points: 6 }
+            { label: 'Afrika filinin sınıfı, yaşam alanı, beslenmesi veya fiziksel özelliklerini doğru betimleme', points: 5 },
+            { label: '"should + V1" ile doğru koruma önerisi yazma (We should protect their habitats.)', points: 5 },
+            { label: '"shouldn\'t + V1" ile doğru yasak/uyarı cümlesi yazma (We shouldn\'t hunt them for their tusks.)', points: 5 }
           ],
-          hint: 'Her iki cümlede de "prefers" (-s takısı) ve "to" kullan; Zeynep cümlesinde fiillere "-ing" ekle!'
-        },
-        {
-          id: 'ing-e1-q8',
-          number: 8,
-          points: 10,
-          kazanim: 'E7.5.R2 — Geçmiş olaylar ve TV akıllı işaretleriyle ilgili metni anlama',
-          format: 'short_answer',
-          prompt:
-            'Read the text and answer the questions:\n"Last night, Deniz watched a wildlife documentary at 8 p.m. She didn\'t watch the horror film at 10 p.m. because it had the 18+ and Violence/Horror signs."\n\n1) What did Deniz watch last night?\n2) Why didn\'t she watch the horror film?',
-          modelAnswer:
-            '1) She watched a wildlife documentary.\n2) Because it had the 18+ and Violence/Horror signs.',
-          rubricItems: [
-            { label: '1. soru: İzlediği programı doğru yazma (watched a wildlife documentary)', points: 5 },
-            { label: '2. soru: İzlememe gerekçesini doğru yazma (18+ and Violence/Horror signs)', points: 5 }
-          ],
-          hint: 'Geçmiş zaman metninde neden-sonuç bağlacı olan "because" sonrasına dikkat et.'
+          hint: '"should" ve "shouldn\'t" sonrası fiilleri mutlaka yalın (protect, hunt) kullan!'
         }
       ]
     },
     {
       id: 'ing-exam-2',
-      title: 'MEB Senaryo 2 - Karma & Zorlayıcı Prova',
-      subtitle: 'Çoktan seçmeli, boşluk doldurma, doğru-yanlış ve açık uçlu 9 soruluk okul provası',
+      title: 'MEB Senaryo 1 — Prova 2 (Zorlayıcı 7 Soru • 100 Puan)',
+      subtitle: 'Farklı okuma parçaları ve zorlayıcı sorularla ikinci tam 7 soruluk Senaryo 1 provası',
       durationMinutes: 40,
       difficulty: 'Zorlayıcı Prova',
       scenarioNote:
-        'Zorlayıcı öğretmen yazılıları ve MEB ileri bilişsel düzey senaryoları harmanlanarak hazırlanmış 9 soruluk karma prova (Toplam: 100 puan).',
+        'Senaryo 1 tablosundaki 7 kazanımın tamamını (E7.1.R1, E7.2.W1, E7.3.R1, E7.3.W1, E7.4.R1, E7.4.R2, E7.4.W1) yepyeni metinler ve zorlayıcı açık uçlu/kısa cevaplı sorularla test eden 100 puanlık ikinci prova.',
       questions: [
         {
           id: 'ing-e2-q1',
           number: 1,
-          points: 10,
-          kazanim: 'E7.1.R1 — Dış görünüş, kişilik ve karşılaştırma ayrımı',
-          format: 'mcq',
+          points: 14,
+          kazanim: 'E7.1.R1 — Dış görünüş, kişilik ve karşılaştırma metninden çıkarım yapma',
+          format: 'open_ended',
           prompt:
-            'Choose the best option to complete the dialogue:\n"Ayşe: What is your new classmate Berk like?\nDuru: ________________________."',
-          options: [
-            'He is tall and well-built with short dark hair.',
-            'He likes playing table tennis and cycling.',
-            'He is very punctual, honest and easy-going.',
-            'He is wearing a blue jacket and black trainers.'
+            'Read the text about two basketball teammates and answer the questions:\n"Tuna and Poyraz play on the school basketball team. Tuna is shorter than Poyraz, so Poyraz is better at rebounding. However, Tuna is faster and more hardworking than Poyraz because he trains extra hours every afternoon. Everyone trusts Tuna because he is very honest and never tells a lie, while Poyraz is sometimes a bit stubborn."\n\n1) Why is Tuna more hardworking and trustworthy than Poyraz?\n2) Who is taller and better at rebounding, and what is Poyraz\'s negative personality trait?',
+          modelAnswer:
+            '1) Tuna is more hardworking because he trains extra hours every afternoon, and everyone trusts him because he is very honest and never tells a lie.\n2) Poyraz is taller and better at rebounding, and his negative personality trait is that he is sometimes stubborn.',
+          rubricItems: [
+            { label: '1. soru: Çalışkanlık ve güvenilirlik gerekçelerini metinden doğru yazma', points: 7 },
+            { label: '2. soru: Daha uzun/ribaundda daha iyi olanı (Poyraz) ve olumsuz kişilik özelliğini (stubborn) doğru yazma', points: 7 }
           ],
-          correctIndex: 2,
-          modelAnswer: 'C) He is very punctual, honest and easy-going.',
-          hint: '"What is he like?" dış görünüşü değil, kişiliği sorar!'
+          hint: '"Tuna is shorter than Poyraz" cümlesinden kimin daha uzun (taller) olduğunu çıkarabilirsin!'
         },
         {
           id: 'ing-e2-q2',
           number: 2,
-          points: 10,
-          kazanim: 'E7.3.R1 — Simple Past Tense düzensiz fiil kullanımı',
-          format: 'fill_blank',
+          points: 14,
+          kazanim: 'E7.2.W1 — Sıklık zarflarıyla spor ve günlük rutin paragrafı yazma',
+          format: 'open_ended',
           prompt:
-            'Complete the sentence with the Simple Past Tense (V2) form of the verb in brackets:\n"Mustafa Kemal Atatürk ________ (become) the first President of the Republic of Türkiye in 1923."',
-          acceptedAnswers: ['became'],
-          modelAnswer: 'became',
-          hint: '"become" fiilinin V2 hâlinde sadece bir harf değişir (o → a)!'
+            'Use Elif\'s weekly sports notes below to write THREE full sentences in Simple Present Tense using frequency adverbs / expressions (often, once a week, never):\n• Go cycling: 4 days a week (often)\n• Do archery: Only on Saturdays (once a week)\n• Eat fast food: 0 days (never)',
+          modelAnswer:
+            '1) Elif often goes cycling.\n2) She does archery once a week (on Saturdays).\n3) She never eats fast food.',
+          rubricItems: [
+            { label: '1. cümle: "often" doğru yerde + doğru fiil çekimi (Elif often goes cycling.)', points: 5 },
+            { label: '2. cümle: "does archery" ve "once a week" doğru kullanımı', points: 5 },
+            { label: '3. cümle: "never eats fast food" doğru kullanımı (doesn\'t eklemeden)', points: 4 }
+          ],
+          hint: '3. tekil şahısta (Elif / She) go → goes, do → does, eat → eats olur!'
         },
         {
           id: 'ing-e2-q3',
           number: 3,
-          points: 10,
-          kazanim: 'E7.4.R2 — Yaban hayvanlarını sınıflandırma',
-          format: 'true_false',
+          points: 14,
+          kazanim: 'E7.3.R1 — Biyografi metninde isim, tarih ve yaş çıkarımı yapma',
+          format: 'open_ended',
           prompt:
-            'True or False?\n"Whales and dolphins live in the ocean, so they belong to the fish family, not mammals."',
-          correctBool: false,
-          modelAnswer: 'Yanlış (False) — Balinalar ve yunuslar denizde yaşasalar da memeliler (mammals) sınıfındadır.',
-          hint: 'Balina ve yunuslar yumurtlamaz, yavrularını sütle besler!'
+            'Read the biography of Sabiha Gökçen and answer the questions:\n"Sabiha Gökçen was born in Bursa in 1913. Mustafa Kemal Atatürk adopted her in 1925 and supported her education. She attended the Türkkuşu Aviation School in 1935 and became the world\'s first female combat pilot. She retired in 1964 and died in Ankara in 2001."\n\n1) Who adopted Sabiha Gökçen and in which year?\n2) When did she attend the aviation school and what did she become?\n3) How old was she when she retired in 1964?',
+          modelAnswer:
+            '1) Mustafa Kemal Atatürk adopted her in 1925.\n2) She attended the aviation school in 1935 and became the world\'s first female combat pilot.\n3) She was 51 years old when she retired (1964 − 1913 = 51).',
+          rubricItems: [
+            { label: '1. soru: İsim (Mustafa Kemal Atatürk) ve yıl (1925) bilgisini doğru yazma', points: 4 },
+            { label: '2. soru: Yıl (1935) ve unvanını (the world\'s first female combat pilot) doğru yazma', points: 5 },
+            { label: '3. soru: Emeklilik yaşını doğru hesaplayıp tam cümleyle yazma (51 years old)', points: 5 }
+          ],
+          hint: '3. soruda emeklilik yılından (1964) doğum yılını (1913) çıkar!'
         },
         {
           id: 'ing-e2-q4',
           number: 4,
-          points: 10,
-          kazanim: 'E7.5.R1 — TV programı tercihlerini anlama',
-          format: 'mcq',
+          points: 14,
+          kazanim: 'E7.3.W1 — Verilen tarih notlarından geçmiş zaman biyografi raporu yazma',
+          format: 'open_ended',
           prompt:
-            'Read the sentences and find which TV programme Oğuz prefers:\n"Oğuz thinks soap operas are boring and reality shows are nonsensical. He loves laughing and watching funny episodes about a family\'s daily life."',
-          options: ['The news', 'A sitcom', 'A discussion programme', 'A wildlife documentary'],
-          correctIndex: 1,
-          modelAnswer: 'B) A sitcom',
-          hint: '"laughing" (gülmek) ve "funny episodes about daily life" (günlük yaşamla ilgili komik bölümler) ipuçlarına bak!'
+            'Write a short biography report (THREE sentences in Simple Past Tense) about Albert Einstein using the notes below:\n• 1879 — be born in Germany\n• 1921 — win the Nobel Prize in Physics\n• 1933 — move to the USA',
+          modelAnswer:
+            '1) Albert Einstein was born in Germany in 1879.\n2) He won the Nobel Prize in Physics in 1921.\n3) He moved to the USA in 1933.',
+          rubricItems: [
+            { label: '1. cümle: "was born in Germany in 1879" doğru kullanımı', points: 5 },
+            { label: '2. cümle: Düzensiz fiil V2 ("won the Nobel Prize in Physics in 1921")', points: 5 },
+            { label: '3. cümle: Düzenli fiil V2 ("moved to the USA in 1933")', points: 4 }
+          ],
+          hint: 'be born → was born, win → won, move → moved; yılların önüne "in" yaz!'
         },
         {
           id: 'ing-e2-q5',
           number: 5,
-          points: 12,
-          kazanim: 'E7.2.W1 — Spor türleri, fiilleri ve sıklık ifadeleriyle cümle yazma',
-          format: 'short_answer',
+          points: 15,
+          kazanim: 'E7.4.R1 — Soyu tükenen ve tehlikedeki türler hakkında geçmiş/şimdi metnini anlama',
+          format: 'open_ended',
           prompt:
-            'Complete each sentence correctly using "play / go / do" in Simple Present Tense and write the frequency expression:\n1) Demir ________ (play/go/do) archery ________ (haftada bir kez).\n2) Leyla ________ (play/go/do) cycling ________ (hafta sonları).',
+            'Read the text and answer the questions:\n"Tasmanian tigers lived in Australia in the past. They were carnivores and hunted at night, but they became extinct in 1936 because farmers hunted them too much and they lost their habitat. Today, Siberian tigers still live in the snowy forests of Russia, but they are endangered because of illegal hunting for their fur and deforestation."\n\n1) When and why did Tasmanian tigers become extinct?\n2) Where do Siberian tigers live today?\n3) Why are Siberian tigers endangered today?',
           modelAnswer:
-            '1) Demir does archery once a week.\n2) Leyla goes cycling at weekends (on weekends).',
+            '1) They became extinct in 1936 because farmers hunted them too much and they lost their habitat.\n2) They live in the snowy forests of Russia.\n3) They are endangered because of illegal hunting for their fur and deforestation.',
           rubricItems: [
-            { label: '1. cümle: "does archery" ve "once a week" doğru kullanımı', points: 6 },
-            { label: '2. cümle: "goes cycling" ve "at/on weekends" doğru kullanımı', points: 6 }
+            { label: '1. soru: Soyu tükenme yılını (1936) ve gerekçesini doğru yazma', points: 5 },
+            { label: '2. soru: Sibirya kaplanlarının yaşam alanını doğru yazma (snowy forests of Russia)', points: 5 },
+            { label: '3. soru: Tehlike altında olma gerekçelerini doğru yazma (illegal hunting for fur and deforestation)', points: 5 }
           ],
-          hint: 'Her iki özne de 3. tekil şahıs (he/she) olduğu için do → does, go → goes olur.'
+          hint: '1. soruda hem "When" (1936) hem "Why" (because...) kısımlarına cevap vermeyi unutma.'
         },
         {
           id: 'ing-e2-q6',
           number: 6,
-          points: 12,
-          kazanim: 'E7.3.R1 — Biyografi okuma metninden çıkarım ve bilgi bulma',
-          format: 'open_ended',
+          points: 14,
+          kazanim: 'E7.4.R2 — Metin içindeki yaban hayvanı isimlerini özelliklerine göre tespit etme',
+          format: 'short_answer',
           prompt:
-            'Read the biography of Sabiha Gökçen and answer the questions:\n"Sabiha Gökçen was born in Bursa in 1913. Mustafa Kemal Atatürk adopted her in 1925 and supported her education. She attended the Türkkuşu Aviation School in 1935 and became the world\'s first female combat pilot. She retired in 1964 and died in Ankara in 2001."\n\n1) When did Sabiha Gökçen attend the aviation school and what did she become?\n2) How old was she when she retired in 1964?',
+            'Read the nature report and spot the FOUR wild animal names matching the clues:\n"Nature is full of amazing wild animals! Deep in the ocean, the whale is the largest mammal on Earth, while the shark is a sharp-toothed carnivore fish. In the mountains and skies, the eagle hunts its prey with strong wings and sharp claws. In the hot desert, the camel can survive for days without drinking water."\n\nWrite the wild animal name from the text for each clue:\na) Largest mammal in the ocean: ______________\nb) Sharp-toothed carnivore fish: ______________\nc) Bird with strong wings and sharp claws: ______________\nd) Desert animal that survives without water: ______________',
           modelAnswer:
-            '1) She attended the aviation school in 1935 and became the world\'s first female combat pilot.\n2) She was 51 years old when she retired (1964 − 1913 = 51).',
+            'a) whale\nb) shark\nc) eagle\nd) camel',
           rubricItems: [
-            { label: '1. soru: Okula başlama yılı (1935) ve unvanını (first female combat pilot) doğru yazma', points: 6 },
-            { label: '2. soru: Emeklilik yaşını doğru hesaplayıp tam cümleyle yazma (51 years old)', points: 6 }
+            { label: 'a) whale doğru tespit ve yazım', points: 4 },
+            { label: 'b) shark doğru tespit ve yazım', points: 4 },
+            { label: 'c) eagle doğru tespit ve yazım', points: 3 },
+            { label: 'd) camel doğru tespit ve yazım', points: 3 }
           ],
-          hint: '2. soruda emeklilik yılından (1964) doğum yılını (1913) çıkar!'
+          hint: 'Okyanustaki en büyük memeli "whale", etçil balık "shark"tır; ikisini karıştırma!'
         },
         {
           id: 'ing-e2-q7',
           number: 7,
-          points: 12,
-          kazanim: 'E7.4.R1 — Bilgi kartından yaban hayvanı hakkında soruları yanıtlama',
+          points: 15,
+          kazanim: 'E7.4.W1 — Yaban hayatını betimleyen ve koruma önerileri sunan kısa metin yazma',
           format: 'open_ended',
           prompt:
-            'Read the fact file about African Elephants and answer the questions:\n• Class: Mammal | Diet: Herbivore (leaves, grass, fruit)\n• Habitat: African savannah and forests\n• Lifespan: 60–70 years | Status: Endangered\n• Biggest Threat: Illegal hunting for ivory tusks & habitat loss\n\n1) What is the African elephant\'s habitat and diet?\n2) What are the two main reasons why African elephants are endangered?',
+            'Write a short paragraph (at least 3 sentences) describing Caretta Caretta Sea Turtles (or another endangered wild animal) AND giving two protection rules (one with "should" and one with "shouldn\'t"):\n• Class & Habitat: Endangered reptile / Mediterranean seas and sandy beaches\n• Threat: Sea pollution and plastic waste\n• Protection: keep beaches clean (should) / throw plastic into the sea (shouldn\'t)',
           modelAnswer:
-            '1) They live in the African savannah and forests, and they are herbivores (they eat leaves, grass and fruit).\n2) Illegal hunting for their ivory tusks and habitat loss.',
+            'Caretta caretta sea turtles are endangered reptiles that live in the Mediterranean Sea and nest on sandy beaches. They are in danger because of sea pollution and plastic waste. We should keep the beaches and seas clean to protect them. We shouldn\'t throw plastic waste into the sea.',
           rubricItems: [
-            { label: '1. soru: Habitat ve beslenme türünü doğru yazma', points: 6 },
-            { label: '2. soru: Nesillerinin tehlikede olmasının iki temel sebebini yazma', points: 6 }
-          ],
-          hint: '"Status" (durum) ve "Biggest Threat" (en büyük tehdit) satırlarını dikkatlice oku.'
-        },
-        {
-          id: 'ing-e2-q8',
-          number: 8,
-          points: 14,
-          kazanim: 'E7.4.W1 — Yaban hayatını betimleyen ve koruma önerileri içeren kısa paragraf yazma',
-          format: 'open_ended',
-          prompt:
-            'Write a short paragraph (at least 3 sentences) about an endangered wild animal (for example: Siberian tiger, polar bear, or sea turtle). Include:\n• Its class & habitat (1 sentence)\n• One "should" suggestion to protect it (1 sentence)\n• One "shouldn\'t" warning to save it (1 sentence)',
-          modelAnswer:
-            'Polar bears are large carnivores and mammals that live in the Arctic. They are endangered because of global warming and melting ice. We should stop global warming and protect their natural habitat. We shouldn\'t pollute the environment or hunt wild animals.',
-          rubricItems: [
-            { label: 'Hayvanın sınıfı ve yaşam alanını doğru İngilizceyle betimleme', points: 4 },
+            { label: 'Hayvanın sınıfını, yaşam alanını ve karşılaştığı tehdidi doğru İngilizceyle betimleme', points: 5 },
             { label: '"should + V1" ile doğru koruma önerisi yazma', points: 5 },
             { label: '"shouldn\'t + V1" ile doğru yasak/uyarı cümlesi yazma', points: 5 }
           ],
-          hint: 'Basit, net ve dilbilgisi doğru 3–4 cümle kurmak en yüksek puanı getirir.'
-        },
-        {
-          id: 'ing-e2-q9',
-          number: 9,
-          points: 10,
-          kazanim: 'E7.5.R1 — TV Akıllı İşaretlerini tanıma ve sağlıklı TV alışkanlığı yorumlama',
-          format: 'short_answer',
-          prompt:
-            '1) Write the English names of these two TV Smart Signs:\n   a) Suitable for everyone in the family: ____________________\n   b) Contains fighting or scary scenes: ____________________\n2) What does "couch potato" mean? Explain briefly in English or Turkish.',
-          modelAnswer:
-            '1) a) General Audiences  b) Violence / Horror\n2) A couch potato is a person who spends too much time sitting on the sofa and watching TV without doing exercise (televizyon bağımlısı).',
-          rubricItems: [
-            { label: '1a: General Audiences ifadesini doğru yazma', points: 3 },
-            { label: '1b: Violence / Horror ifadesini doğru yazma', points: 3 },
-            { label: '2: "couch potato" deyimini doğru açıklama', points: 4 }
-          ],
-          hint: 'Ailece izlenen işaret "General Audiences", şiddet/korku "Violence / Horror"!'
+          hint: 'Basit, net ve dilbilgisi doğru 3–4 cümle kur; "should / shouldn\'t" sonrası fiili yalın yaz.'
         }
       ]
     }

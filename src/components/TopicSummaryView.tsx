@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -11,6 +11,7 @@ import {
   EyeOff,
   Layers,
   Lightbulb,
+  Lock,
   Sparkles,
   Target,
 } from 'lucide-react';
@@ -41,18 +42,34 @@ export const TopicSummaryView: React.FC<TopicSummaryViewProps> = ({
   onOpenFlashcards,
 }) => {
   const { state, toggleTopicCompleted } = useProgress();
-  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  const unlockedTopics = useMemo(
+    () => subject.topics.filter((t) => !t.locked),
+    [subject.topics]
+  );
+  const lockedTopics = useMemo(
+    () => subject.topics.filter((t) => Boolean(t.locked)),
+    [subject.topics]
+  );
+
+  const firstUnlockedId = unlockedTopics[0]?.id ?? subject.topics[0]?.id ?? '';
+  const [selectedTopicId, setSelectedTopicId] = useState<string>(firstUnlockedId);
   const [revealedSolutions, setRevealedSolutions] = useState<Record<string, boolean>>({});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Reset selected topic when subject changes
+  // Reset selected topic to the first unlocked topic when subject changes
   useEffect(() => {
-    setSelectedIndex(0);
+    setSelectedTopicId(firstUnlockedId);
     setRevealedSolutions({});
     setMobileMenuOpen(false);
-  }, [subject.id]);
+  }, [subject.id, firstUnlockedId]);
 
-  const activeTopic = subject.topics[selectedIndex] ?? subject.topics[0];
+  // Never allow a locked topic to be active; fall back to first unlocked topic
+  const activeTopic = useMemo(() => {
+    const found = unlockedTopics.find((t) => t.id === selectedTopicId);
+    return found ?? unlockedTopics[0] ?? subject.topics[0];
+  }, [unlockedTopics, selectedTopicId, subject.topics]);
+
   if (!activeTopic) {
     return (
       <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
@@ -61,15 +78,24 @@ export const TopicSummaryView: React.FC<TopicSummaryViewProps> = ({
     );
   }
 
-  const isCompleted = state.completedTopics.includes(activeTopic.id);
-  const completedCount = subject.topics.filter((t) =>
+  const activeUnlockedIndex = unlockedTopics.findIndex(
+    (t) => t.id === activeTopic.id
+  );
+  const isCompleted =
+    !activeTopic.locked && state.completedTopics.includes(activeTopic.id);
+  const completedCount = unlockedTopics.filter((t) =>
     state.completedTopics.includes(t.id)
   ).length;
-  const progressPct = Math.round((completedCount / subject.topics.length) * 100);
+  const progressPct =
+    unlockedTopics.length > 0
+      ? Math.round((completedCount / unlockedTopics.length) * 100)
+      : 0;
 
-  const selectTopic = (idx: number) => {
+  const selectTopic = (topicId: string) => {
+    const target = unlockedTopics.find((t) => t.id === topicId);
+    if (!target || target.locked) return;
     playClickSound(state.soundEnabled);
-    setSelectedIndex(idx);
+    setSelectedTopicId(target.id);
     setMobileMenuOpen(false);
   };
 
@@ -98,12 +124,12 @@ export const TopicSummaryView: React.FC<TopicSummaryViewProps> = ({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[245px_1fr] xl:grid-cols-[280px_1fr]">
       {/* Sidebar Topic List (Desktop) & Collapsible Picker (Mobile) */}
       <aside className="space-y-4">
-        {/* Progress card */}
+        {/* Progress card (counts ONLY unlocked active exam topics) */}
         <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-2 flex items-center justify-between text-xs font-extrabold">
             <span className="text-slate-600 dark:text-slate-300">Konu İlerlemesi</span>
             <span className="text-indigo-600 dark:text-indigo-400">
-              {completedCount} / {subject.topics.length} (%{progressPct})
+              {completedCount} / {unlockedTopics.length} (%{progressPct})
             </span>
           </div>
           <div className="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
@@ -138,14 +164,15 @@ export const TopicSummaryView: React.FC<TopicSummaryViewProps> = ({
             mobileMenuOpen ? 'block' : 'hidden'
           } space-y-2 lg:block`}
         >
-          {subject.topics.map((topic, idx) => {
+          {/* Active (Unlocked) Topics */}
+          {unlockedTopics.map((topic) => {
             const done = state.completedTopics.includes(topic.id);
-            const active = idx === selectedIndex;
+            const active = topic.id === activeTopic.id;
             return (
               <button
                 key={topic.id}
                 type="button"
-                onClick={() => selectTopic(idx)}
+                onClick={() => selectTopic(topic.id)}
                 className={`group flex w-full items-start gap-3 rounded-2xl border-2 p-3.5 text-left transition-all ${
                   active
                     ? 'border-indigo-500 bg-indigo-50/70 shadow-sm dark:border-indigo-400 dark:bg-indigo-950/40'
@@ -187,6 +214,59 @@ export const TopicSummaryView: React.FC<TopicSummaryViewProps> = ({
               </button>
             );
           })}
+
+          {/* Locked (Out-of-Scope) Topics */}
+          {lockedTopics.length > 0 && (
+            <div className="space-y-2 pt-2">
+              <div className="flex items-center gap-2 px-1">
+                <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold tracking-wide text-slate-400 uppercase dark:text-slate-500">
+                  <Lock className="h-3 w-3" />
+                  Kapsam Dışı ({lockedTopics.length})
+                </span>
+                <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+              </div>
+
+              {lockedTopics.map((topic) => {
+                const reason =
+                  topic.lockedReason || 'Bu yazılı kapsamında çıkmıyor';
+                return (
+                  <button
+                    key={topic.id}
+                    type="button"
+                    disabled
+                    title={reason}
+                    aria-disabled="true"
+                    className="flex w-full cursor-not-allowed items-start gap-3 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-100/75 p-3.5 text-left opacity-65 dark:border-slate-800 dark:bg-slate-900/50"
+                  >
+                    <div className="mt-0.5 text-xl leading-none grayscale">
+                      {topic.emoji}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[10px] font-extrabold tracking-wide text-slate-400 uppercase dark:text-slate-500">
+                          Ünite {topic.unitNumber}
+                        </span>
+                        <Lock className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
+                      </div>
+                      <div className="mt-0.5 text-sm leading-snug font-bold text-slate-500 line-through decoration-slate-300 dark:text-slate-400 dark:decoration-slate-600">
+                        {topic.title}
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-300/80 bg-slate-200/80 px-2 py-0.5 text-[10px] font-extrabold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+                          <Lock className="h-2.5 w-2.5" />
+                          Erişime Kapalı
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] leading-snug font-semibold text-slate-500 dark:text-slate-400">
+                        {reason}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </nav>
       </aside>
 
@@ -220,20 +300,22 @@ export const TopicSummaryView: React.FC<TopicSummaryViewProps> = ({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => toggleTopicCompleted(activeTopic.id)}
-              className={`btn-tactile inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-extrabold ${
-                isCompleted
-                  ? 'bg-emerald-500 text-white hover:bg-emerald-600'
-                  : 'bg-indigo-600 text-white hover:bg-indigo-700'
-              }`}
-            >
-              <CheckCircle2 className="h-4 w-4" />
-              <span>
-                {isCompleted ? 'Öğrenildi ✓' : 'Bu Konuyu Öğrendim (+25 XP)'}
-              </span>
-            </button>
+            {!activeTopic.locked && (
+              <button
+                type="button"
+                onClick={() => toggleTopicCompleted(activeTopic.id)}
+                className={`btn-tactile inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-extrabold ${
+                  isCompleted
+                    ? 'bg-emerald-500 text-white hover:bg-emerald-600'
+                    : 'bg-indigo-600 text-white hover:bg-indigo-700'
+                }`}
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span>
+                  {isCompleted ? 'Öğrenildi ✓' : 'Bu Konuyu Öğrendim (+25 XP)'}
+                </span>
+              </button>
+            )}
           </div>
 
           {/* MEB Kazanımı */}
@@ -404,7 +486,7 @@ export const TopicSummaryView: React.FC<TopicSummaryViewProps> = ({
           </section>
         )}
 
-        {/* Action Bar: Jump to Practice / Flashcards / Next Topic */}
+        {/* Action Bar: Jump to Practice / Flashcards / Next Unlocked Topic */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-center gap-2.5">
             <button
@@ -426,16 +508,19 @@ export const TopicSummaryView: React.FC<TopicSummaryViewProps> = ({
             </button>
           </div>
 
-          {selectedIndex < subject.topics.length - 1 && (
-            <button
-              type="button"
-              onClick={() => selectTopic(selectedIndex + 1)}
-              className="inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-extrabold text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/50"
-            >
-              <span>Sonraki Konu</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          )}
+          {activeUnlockedIndex >= 0 &&
+            activeUnlockedIndex < unlockedTopics.length - 1 && (
+              <button
+                type="button"
+                onClick={() =>
+                  selectTopic(unlockedTopics[activeUnlockedIndex + 1].id)
+                }
+                className="inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-extrabold text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/50"
+              >
+                <span>Sonraki Konu</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            )}
         </div>
       </article>
     </div>

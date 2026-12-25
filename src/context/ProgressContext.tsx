@@ -620,6 +620,7 @@ function buildStudentRecord(state: PersistedState): StudentRecord | null {
 
   let totalCorrect = 0;
   let totalWrong = 0;
+  let completedTopicsCount = 0;
   const allExamScores: number[] = [];
 
   for (const subject of SUBJECTS) {
@@ -629,9 +630,11 @@ function buildStudentRecord(state: PersistedState): StudentRecord | null {
     totalCorrect += correctCount;
     totalWrong += wrongCount;
 
-    const completedTopicIds = subject.topics
+    const unlockedTopics = subject.topics.filter((t) => !t.locked);
+    const completedTopicIds = unlockedTopics
       .map((t) => t.id)
       .filter((id) => state.completedTopics.includes(id));
+    completedTopicsCount += completedTopicIds.length;
 
     const examScores: Record<string, number> = {};
     for (const sc of subject.examScenarios) {
@@ -643,7 +646,7 @@ function buildStudentRecord(state: PersistedState): StudentRecord | null {
     }
 
     const subjectFlashcardIds = new Set(
-      subject.topics.flatMap((t) => t.flashcards.map((c) => c.id))
+      unlockedTopics.flatMap((t) => t.flashcards.map((c) => c.id))
     );
     const flashcardsMastered = state.masteredFlashcards.filter((id) =>
       subjectFlashcardIds.has(id)
@@ -678,7 +681,7 @@ function buildStudentRecord(state: PersistedState): StudentRecord | null {
     totalStudySeconds: state.totalStudySeconds,
     totalCorrect,
     totalWrong,
-    completedTopicsCount: state.completedTopics.length,
+    completedTopicsCount,
     examsCompletedCount: allExamScores.length,
     averageExamScore,
     bySubject,
@@ -1352,8 +1355,9 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const toggleTopicCompleted = useCallback(
     (topicId: string) => {
-      const alreadyDone = stateRef.current.completedTopics.includes(topicId);
       const found = findTopicContext(topicId);
+      if (found?.topic.locked) return;
+      const alreadyDone = stateRef.current.completedTopics.includes(topicId);
       updateProgress(
         (prev) => {
           if (prev.completedTopics.includes(topicId)) {
@@ -1618,12 +1622,17 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const getSubjectStats = useCallback(
     (subject: SubjectData) => {
-      const topicsTotal = subject.topics.length;
-      const topicsDone = subject.topics.filter((t) =>
+      const unlockedTopics = subject.topics.filter((t) => !t.locked);
+      const unlockedTopicIds = new Set(unlockedTopics.map((t) => t.id));
+      const topicsTotal = unlockedTopics.length;
+      const topicsDone = unlockedTopics.filter((t) =>
         state.completedTopics.includes(t.id)
       ).length;
 
-      const questionIds = new Set(subject.practiceQuestions.map((q) => q.id));
+      const activeQuestions = subject.practiceQuestions.filter((q) =>
+        unlockedTopicIds.has(q.topicId)
+      );
+      const questionIds = new Set(activeQuestions.map((q) => q.id));
       let practiceSolved = 0;
       let practiceCorrect = 0;
       for (const qId of questionIds) {
@@ -1644,8 +1653,8 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       // Readiness formula: 40% topics + 35% practice mastery + 25% best exam score
       const topicRatio = topicsTotal > 0 ? topicsDone / topicsTotal : 0;
       const practiceRatio =
-        subject.practiceQuestions.length > 0
-          ? Math.min(1, practiceCorrect / Math.min(subject.practiceQuestions.length, 10))
+        activeQuestions.length > 0
+          ? Math.min(1, practiceCorrect / Math.min(activeQuestions.length, 10))
           : 0;
       const examRatio = bestExamScore !== null ? bestExamScore / 100 : 0;
       const readinessPercent = Math.round(

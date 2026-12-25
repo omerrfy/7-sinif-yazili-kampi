@@ -32,6 +32,8 @@ export interface TopicSection {
   examTips: string[];
   workedExamples: WorkedExample[];
   flashcards: Flashcard[];
+  locked?: boolean;
+  lockedReason?: string;
 }
 
 export type PracticeQuestionType = 'mcq' | 'true_false' | 'fill_blank' | 'matching';
