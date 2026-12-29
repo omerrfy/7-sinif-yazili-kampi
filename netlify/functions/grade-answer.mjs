@@ -4,7 +4,7 @@
 // filters out thought parts, and falls back cleanly on missing key, quota (429), timeout, or error.
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-const DEFAULT_MODELS = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
+const DEFAULT_MODELS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
 
 let cachedModel = null;
 let cachedDiscoveredModels = null;
@@ -112,7 +112,7 @@ async function discoverFlashModels(apiKey, signal) {
   }
 }
 
-async function callSingleGeminiModel(apiKey, modelId, promptText, signal, disableThinking = true) {
+async function callSingleGeminiModel(apiKey, modelId, promptText, parentSignal, disableThinking = true, perAttemptMs = 7000) {
   const endpoint = `${GEMINI_API_BASE}/models/${encodeURIComponent(modelId)}:generateContent`;
   const generationConfig = {
     temperature: 0.2,
@@ -120,29 +120,56 @@ async function callSingleGeminiModel(apiKey, modelId, promptText, signal, disabl
     ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
   };
 
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': apiKey,
-    },
-    body: JSON.stringify({
-      systemInstruction: {
-        parts: [{ text: TEACHER_SYSTEM_INSTRUCTION }],
+  const startedAt = Date.now();
+  const attemptController = new AbortController();
+  const onParentAbort = () => attemptController.abort();
+  if (parentSignal.aborted) attemptController.abort();
+  else parentSignal.addEventListener('abort', onParentAbort, { once: true });
+  const attemptTimer = setTimeout(() => attemptController.abort(), perAttemptMs);
+
+  let res;
+  try {
+    res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
       },
-      contents: [
-        {
-          role: 'user',
-          parts: [{ text: promptText }],
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: TEACHER_SYSTEM_INSTRUCTION }],
         },
-      ],
-      generationConfig,
-    }),
-    signal,
-  });
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: promptText }],
+          },
+        ],
+        generationConfig,
+      }),
+      signal: attemptController.signal,
+    });
+  } catch (err) {
+    clearTimeout(attemptTimer);
+    parentSignal.removeEventListener('abort', onParentAbort);
+    const ms = Date.now() - startedAt;
+    const isAbort = err && err.name === 'AbortError';
+    return {
+      ok: false,
+      status: 0,
+      reason: isAbort ? 'timeout' : 'error',
+      ms,
+      err: isAbort ? 'attempt_timeout' : String(err?.message || err).slice(0, 120),
+    };
+  } finally {
+    clearTimeout(attemptTimer);
+    parentSignal.removeEventListener('abort', onParentAbort);
+  }
+
+  const ms = Date.now() - startedAt;
 
   if (res.status === 429) {
-    return { ok: false, status: 429, reason: 'quota_exceeded' };
+    return { ok: false, status: 429, reason: 'quota_exceeded', ms, err: '429_quota' };
   }
   if (!res.ok) {
     let errText = '';
@@ -152,10 +179,10 @@ async function callSingleGeminiModel(apiKey, modelId, promptText, signal, disabl
       // ignore
     }
     if (res.status === 400 && disableThinking && /thinking/i.test(errText)) {
-      return callSingleGeminiModel(apiKey, modelId, promptText, signal, false);
+      return callSingleGeminiModel(apiKey, modelId, promptText, parentSignal, false, perAttemptMs);
     }
     console.error(`[grade-answer] Gemini ${modelId} HTTP ${res.status}: ${errText}`);
-    return { ok: false, status: res.status, reason: 'error' };
+    return { ok: false, status: res.status, reason: 'error', ms, err: errText.slice(0, 160) };
   }
 
   const data = await res.json();
@@ -170,21 +197,22 @@ async function callSingleGeminiModel(apiKey, modelId, promptText, signal, disabl
   const cleaned = extractJsonText(candidateText);
   if (!cleaned) {
     console.error(`[grade-answer] Gemini ${modelId} returned empty text`);
-    return { ok: false, status: 200, reason: 'error' };
+    return { ok: false, status: 200, reason: 'error', ms, err: 'empty_text' };
   }
 
   try {
     const parsed = JSON.parse(cleaned);
-    return { ok: true, data: parsed };
+    return { ok: true, data: parsed, model: modelId, ms };
   } catch {
     console.error(`[grade-answer] Gemini ${modelId} invalid JSON: ${cleaned.slice(0, 200)}`);
-    return { ok: false, status: 200, reason: 'error' };
+    return { ok: false, status: 200, reason: 'error', ms, err: 'invalid_json' };
   }
 }
 
 async function callGeminiJson(apiKey, promptText, timeoutMs) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const attempts = [];
 
   try {
     const tried = new Set();
@@ -193,44 +221,50 @@ async function callGeminiJson(apiKey, promptText, timeoutMs) {
       : [...DEFAULT_MODELS];
 
     let sawQuota = false;
+    const perAttemptMs = Math.min(8000, Math.max(5000, Math.floor(timeoutMs * 0.45)));
 
     for (const modelId of initialQueue) {
+      if (controller.signal.aborted) break;
       tried.add(modelId);
-      const res = await callSingleGeminiModel(apiKey, modelId, promptText, controller.signal);
+      const res = await callSingleGeminiModel(apiKey, modelId, promptText, controller.signal, true, perAttemptMs);
+      attempts.push({ model: modelId, ok: res.ok, status: res.status ?? 200, ms: res.ms, err: res.err });
       if (res.ok) {
         cachedModel = modelId;
-        return res;
+        return { ...res, attempts };
       }
       if (res.reason === 'quota_exceeded') {
         sawQuota = true;
       }
       if (res.status === 401 || res.status === 403) {
-        return { ok: false, reason: 'error' };
+        return { ok: false, reason: 'error', attempts };
       }
     }
 
     // Auto-discover currently active Flash models on this API key if default aliases failed
-    const discovered = await discoverFlashModels(apiKey, controller.signal);
-    for (const modelId of discovered) {
-      if (tried.has(modelId)) continue;
-      tried.add(modelId);
-      const res = await callSingleGeminiModel(apiKey, modelId, promptText, controller.signal);
-      if (res.ok) {
-        cachedModel = modelId;
-        return res;
-      }
-      if (res.reason === 'quota_exceeded') {
-        sawQuota = true;
+    if (!controller.signal.aborted) {
+      const discovered = await discoverFlashModels(apiKey, controller.signal);
+      for (const modelId of discovered) {
+        if (controller.signal.aborted || tried.has(modelId)) continue;
+        tried.add(modelId);
+        const res = await callSingleGeminiModel(apiKey, modelId, promptText, controller.signal, true, perAttemptMs);
+        attempts.push({ model: modelId, ok: res.ok, status: res.status ?? 200, ms: res.ms, err: res.err });
+        if (res.ok) {
+          cachedModel = modelId;
+          return { ...res, attempts };
+        }
+        if (res.reason === 'quota_exceeded') {
+          sawQuota = true;
+        }
       }
     }
 
-    return { ok: false, reason: sawQuota ? 'quota_exceeded' : 'error' };
+    return { ok: false, reason: controller.signal.aborted ? 'timeout' : sawQuota ? 'quota_exceeded' : 'error', attempts };
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      return { ok: false, reason: 'timeout' };
+      return { ok: false, reason: 'timeout', attempts };
     }
     console.error('[grade-answer] unexpected error:', err?.message || err);
-    return { ok: false, reason: 'error' };
+    return { ok: false, reason: 'error', attempts };
   } finally {
     clearTimeout(timer);
   }
@@ -328,7 +362,14 @@ export default async function handler(req) {
     const promptText = buildShortAnswerPrompt(body);
     const result = await callGeminiJson(apiKey, promptText, 15_000);
     if (!result.ok) {
-      return jsonResponse({ source: 'fallback', reason: result.reason }, 200);
+      return jsonResponse(
+        {
+          source: 'fallback',
+          reason: result.reason,
+          ...(body?.diag ? { diag: result.attempts } : {}),
+        },
+        200
+      );
     }
 
     const parsed = result.data;
