@@ -4,7 +4,7 @@
 // filters out thought parts, and falls back cleanly on missing key, quota (429), timeout, or error.
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-const DEFAULT_MODELS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
+const DEFAULT_MODELS = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
 
 let cachedModel = null;
 let cachedDiscoveredModels = null;
@@ -112,12 +112,12 @@ async function discoverFlashModels(apiKey, signal) {
   }
 }
 
-async function callSingleGeminiModel(apiKey, modelId, promptText, parentSignal, disableThinking = true, perAttemptMs = 7000) {
+async function callSingleGeminiModel(apiKey, modelId, promptText, parentSignal, useMinimalThinking = true, perAttemptMs = 12000) {
   const endpoint = `${GEMINI_API_BASE}/models/${encodeURIComponent(modelId)}:generateContent`;
   const generationConfig = {
     temperature: 0.2,
     responseMimeType: 'application/json',
-    ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+    ...(useMinimalThinking ? { thinkingConfig: { thinkingLevel: 'MINIMAL' } } : {}),
   };
 
   const startedAt = Date.now();
@@ -178,7 +178,7 @@ async function callSingleGeminiModel(apiKey, modelId, promptText, parentSignal, 
     } catch {
       // ignore
     }
-    if (res.status === 400 && disableThinking && /thinking/i.test(errText)) {
+    if (res.status === 400 && useMinimalThinking) {
       return callSingleGeminiModel(apiKey, modelId, promptText, parentSignal, false, perAttemptMs);
     }
     console.error(`[grade-answer] Gemini ${modelId} HTTP ${res.status}: ${errText}`);
@@ -221,7 +221,7 @@ async function callGeminiJson(apiKey, promptText, timeoutMs) {
       : [...DEFAULT_MODELS];
 
     let sawQuota = false;
-    const perAttemptMs = Math.min(8000, Math.max(5000, Math.floor(timeoutMs * 0.45)));
+    const perAttemptMs = Math.min(20000, Math.max(9000, Math.floor(timeoutMs * 0.65)));
 
     for (const modelId of initialQueue) {
       if (controller.signal.aborted) break;
