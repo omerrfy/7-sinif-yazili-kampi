@@ -1,9 +1,13 @@
 // Netlify Functions v2 endpoint for /api/grade
-// Uses Gemini 2.5 Flash via native fetch (zero extra npm dependencies)
-// Falls back cleanly on missing key, quota (429), timeout, or network/parse error.
+// Uses Gemini Flash via native fetch (zero extra npm dependencies)
+// Auto-discovers active Gemini Flash models if an alias/model retires,
+// filters out thought parts, and falls back cleanly on missing key, quota (429), timeout, or error.
 
-const GEMINI_ENDPOINT =
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+const DEFAULT_MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
+
+let cachedModel = null;
+let cachedDiscoveredModels = null;
 
 const TEACHER_SYSTEM_INSTRUCTION =
   '7. sınıf öğrencisine destekleyici, adil bir Türk öğretmen gibi davran. ' +
@@ -47,7 +51,129 @@ function extractJsonText(rawText) {
   if (text.startsWith('```')) {
     text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
   }
+  const firstBrace = text.indexOf('{');
+  const lastBrace = text.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    return text.slice(firstBrace, lastBrace + 1);
+  }
   return text;
+}
+
+async function discoverFlashModels(apiKey, signal) {
+  if (Array.isArray(cachedDiscoveredModels) && cachedDiscoveredModels.length > 0) {
+    return cachedDiscoveredModels;
+  }
+  try {
+    const res = await fetch(`${GEMINI_API_BASE}/models?pageSize=100`, {
+      method: 'GET',
+      headers: { 'x-goog-api-key': apiKey },
+      signal,
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const models = Array.isArray(data?.models) ? data.models : [];
+    const candidates = models
+      .filter((m) => {
+        const methods = Array.isArray(m?.supportedGenerationMethods)
+          ? m.supportedGenerationMethods
+          : [];
+        if (!methods.includes('generateContent')) return false;
+        const id = String(m?.name || '').replace(/^models\//, '').toLowerCase();
+        if (!id.includes('gemini')) return false;
+        if (
+          /image|audio|tts|embed|vision|video|robotics|computer-use|live|aqa|bison|gecko|learnlm|gemma/i.test(
+            id
+          )
+        ) {
+          return false;
+        }
+        return id.includes('flash');
+      })
+      .map((m) => String(m.name).replace(/^models\//, ''));
+
+    // Prefer flash-latest / stable flash / flash-lite, newest first
+    candidates.sort((a, b) => {
+      const score = (id) => {
+        let s = 0;
+        if (id.includes('latest')) s += 50;
+        if (!id.includes('preview') && !id.includes('exp')) s += 20;
+        if (id.includes('flash-lite')) s += 5;
+        const ver = id.match(/gemini-(\d+(?:\.\d+)?)/);
+        if (ver) s += parseFloat(ver[1]) * 10;
+        return s;
+      };
+      return score(b) - score(a);
+    });
+
+    cachedDiscoveredModels = candidates.slice(0, 4);
+    return cachedDiscoveredModels;
+  } catch {
+    return [];
+  }
+}
+
+async function callSingleGeminiModel(apiKey, modelId, promptText, signal) {
+  const endpoint = `${GEMINI_API_BASE}/models/${encodeURIComponent(modelId)}:generateContent`;
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey,
+    },
+    body: JSON.stringify({
+      systemInstruction: {
+        parts: [{ text: TEACHER_SYSTEM_INSTRUCTION }],
+      },
+      contents: [
+        {
+          role: 'user',
+          parts: [{ text: promptText }],
+        },
+      ],
+      generationConfig: {
+        temperature: 0.2,
+        responseMimeType: 'application/json',
+      },
+    }),
+    signal,
+  });
+
+  if (res.status === 429) {
+    return { ok: false, status: 429, reason: 'quota_exceeded' };
+  }
+  if (!res.ok) {
+    let errText = '';
+    try {
+      errText = (await res.text()).slice(0, 240);
+    } catch {
+      // ignore
+    }
+    console.error(`[grade-answer] Gemini ${modelId} HTTP ${res.status}: ${errText}`);
+    return { ok: false, status: res.status, reason: 'error' };
+  }
+
+  const data = await res.json();
+  const parts = Array.isArray(data?.candidates?.[0]?.content?.parts)
+    ? data.candidates[0].content.parts
+    : [];
+  const answerParts = parts.filter((p) => !p?.thought && typeof p?.text === 'string');
+  const candidateText = (answerParts.length > 0 ? answerParts : parts)
+    .map((p) => (typeof p?.text === 'string' ? p.text : ''))
+    .join('');
+
+  const cleaned = extractJsonText(candidateText);
+  if (!cleaned) {
+    console.error(`[grade-answer] Gemini ${modelId} returned empty text`);
+    return { ok: false, status: 200, reason: 'error' };
+  }
+
+  try {
+    const parsed = JSON.parse(cleaned);
+    return { ok: true, data: parsed };
+  } catch {
+    console.error(`[grade-answer] Gemini ${modelId} invalid JSON: ${cleaned.slice(0, 200)}`);
+    return { ok: false, status: 200, reason: 'error' };
+  }
 }
 
 async function callGeminiJson(apiKey, promptText, timeoutMs) {
@@ -55,54 +181,49 @@ async function callGeminiJson(apiKey, promptText, timeoutMs) {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await fetch(GEMINI_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: TEACHER_SYSTEM_INSTRUCTION }],
-        },
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: promptText }],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: 'application/json',
-        },
-      }),
-      signal: controller.signal,
-    });
+    const tried = new Set();
+    const initialQueue = cachedModel
+      ? [cachedModel, ...DEFAULT_MODELS.filter((m) => m !== cachedModel)]
+      : [...DEFAULT_MODELS];
 
-    if (res.status === 429) {
-      return { ok: false, reason: 'quota_exceeded' };
-    }
-    if (!res.ok) {
-      return { ok: false, reason: 'error' };
+    let sawQuota = false;
+
+    for (const modelId of initialQueue) {
+      tried.add(modelId);
+      const res = await callSingleGeminiModel(apiKey, modelId, promptText, controller.signal);
+      if (res.ok) {
+        cachedModel = modelId;
+        return res;
+      }
+      if (res.reason === 'quota_exceeded') {
+        sawQuota = true;
+      }
+      if (res.status === 401 || res.status === 403) {
+        return { ok: false, reason: 'error' };
+      }
     }
 
-    const data = await res.json();
-    const candidateText =
-      data?.candidates?.[0]?.content?.parts
-        ?.map((p) => (typeof p?.text === 'string' ? p.text : ''))
-        .join('') ?? '';
-
-    const cleaned = extractJsonText(candidateText);
-    if (!cleaned) {
-      return { ok: false, reason: 'error' };
+    // Auto-discover currently active Flash models on this API key if default aliases failed
+    const discovered = await discoverFlashModels(apiKey, controller.signal);
+    for (const modelId of discovered) {
+      if (tried.has(modelId)) continue;
+      tried.add(modelId);
+      const res = await callSingleGeminiModel(apiKey, modelId, promptText, controller.signal);
+      if (res.ok) {
+        cachedModel = modelId;
+        return res;
+      }
+      if (res.reason === 'quota_exceeded') {
+        sawQuota = true;
+      }
     }
 
-    const parsed = JSON.parse(cleaned);
-    return { ok: true, data: parsed };
+    return { ok: false, reason: sawQuota ? 'quota_exceeded' : 'error' };
   } catch (err) {
     if (err && err.name === 'AbortError') {
       return { ok: false, reason: 'timeout' };
     }
+    console.error('[grade-answer] unexpected error:', err?.message || err);
     return { ok: false, reason: 'error' };
   } finally {
     clearTimeout(timer);
