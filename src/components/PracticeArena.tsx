@@ -3,12 +3,14 @@ import {
   ArrowRight,
   Award,
   BookOpen,
+  Bot,
   Check,
   CheckCircle2,
   Filter,
   Flame,
   Lightbulb,
   Link2,
+  Loader2,
   RefreshCw,
   RotateCcw,
   Shuffle,
@@ -20,6 +22,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { PracticeQuestion, SubjectData } from '../types/curriculum';
+import { evaluateShortAnswerSmart } from '../utils/smartGrader';
+import { gradeShortAnswerWithAI } from '../utils/gradeClient';
 
 export interface PracticeArenaProps {
   subject: SubjectData;
@@ -98,53 +102,6 @@ const TYPE_LABELS: Record<PracticeQuestion['type'], string> = {
   fill_blank: 'Boşluk Doldurma',
   matching: 'Eşleştirme',
 };
-
-function normalizeAnswerByLocale(raw: string, locale: 'tr-TR' | 'en-US'): string {
-  const unified = raw
-    .replace(/[\u2212\u2013\u2014]/g, '-')
-    .replace(/[\u2018\u2019`]/g, "'")
-    .replace(/[\u201C\u201D]/g, '"')
-    .replace(/½/g, '1/2')
-    .replace(/¼/g, '1/4')
-    .replace(/¾/g, '3/4')
-    .replace(/²/g, '^2')
-    .replace(/³/g, '^3')
-    .trim()
-    .replace(/^[.,!?;:"'()[\]]+|[.,!?;:"'()[\]]+$/g, '')
-    .replace(/\s+/g, ' ')
-    .toLocaleLowerCase(locale);
-
-  return unified;
-}
-
-function isAnswerMatch(
-  userInput: string,
-  acceptedAnswers: string[],
-  locale: 'tr-TR' | 'en-US'
-): boolean {
-  const normalizedInput = normalizeAnswerByLocale(userInput, locale);
-  if (!normalizedInput) return false;
-
-  const isNumericDecimal = /^-?\d+[.,]\d+$/.test(normalizedInput);
-  const dotInput = isNumericDecimal ? normalizedInput.replace(',', '.') : normalizedInput;
-  const compactMathInput = normalizedInput.replace(/\s*([+\-*/=<>])\s*/g, '$1');
-
-  return acceptedAnswers.some((accepted) => {
-    const normAcc = normalizeAnswerByLocale(accepted, locale);
-    if (!normAcc) return false;
-    if (normalizedInput === normAcc) return true;
-
-    const accIsDecimal = /^-?\d+[.,]\d+$/.test(normAcc);
-    if (isNumericDecimal && accIsDecimal && dotInput === normAcc.replace(',', '.')) {
-      return true;
-    }
-
-    const compactMathAcc = normAcc.replace(/\s*([+\-*/=<>])\s*/g, '$1');
-    if (compactMathInput === compactMathAcc) return true;
-
-    return false;
-  });
-}
 
 function shuffleArray<T>(items: T[]): T[] {
   const arr = [...items];
@@ -229,6 +186,12 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
   const [isCurrentCorrect, setIsCurrentCorrect] = useState<boolean>(false);
   const [lastEarnedXp, setLastEarnedXp] = useState<number>(0);
 
+  // Smart / AI grading state for fill_blank
+  const [isCheckingAI, setIsCheckingAI] = useState<boolean>(false);
+  const [aiFeedback, setAiFeedback] = useState<string | null>(null);
+  const [aiSource, setAiSource] = useState<'local-flexible' | 'gemini' | 'fallback' | null>(null);
+  const [manualAccepted, setManualAccepted] = useState<boolean>(false);
+
   // Question-type specific inputs
   const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
   const [selectedBool, setSelectedBool] = useState<boolean | null>(null);
@@ -239,6 +202,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
 
   const sessionReportedRef = useRef<boolean>(false);
   const blankInputRef = useRef<HTMLInputElement | null>(null);
+  const blankRequestIdRef = useRef<number>(0);
 
   const topicMap = useMemo(() => {
     const map = new Map<string, { title: string; emoji: string }>();
@@ -249,10 +213,15 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
   }, [unlockedTopics]);
 
   const resetQuestionUi = useCallback(() => {
+    blankRequestIdRef.current += 1;
     setShowHint(false);
     setIsAnswered(false);
     setIsCurrentCorrect(false);
     setLastEarnedXp(0);
+    setIsCheckingAI(false);
+    setAiFeedback(null);
+    setAiSource(null);
+    setManualAccepted(false);
     setSelectedOptionIndex(null);
     setSelectedBool(null);
     setBlankInput('');
@@ -426,16 +395,85 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
   );
 
   const handleSubmitBlank = useCallback(
-    (e?: React.FormEvent) => {
+    async (e?: React.FormEvent) => {
       if (e) e.preventDefault();
-      if (!currentQuestion || isAnswered) return;
-      if (!blankInput.trim()) return;
+      if (!currentQuestion || isAnswered || isCheckingAI) return;
+      const trimmed = blankInput.trim();
+      if (!trimmed) return;
+
       const accepted = currentQuestion.acceptedAnswers ?? [];
-      const isRight = isAnswerMatch(blankInput, accepted, answerLocale);
-      finalizeAnswer(currentQuestion, isRight);
+      const localResult = evaluateShortAnswerSmart(trimmed, accepted, answerLocale);
+
+      if (localResult.isCorrect) {
+        if (localResult.matchQuality === 'flexible' || localResult.matchQuality === 'fuzzy') {
+          setAiSource('local-flexible');
+          setAiFeedback(localResult.reason || '✨ Süper! Cevabın anlamca doğru kabul edildi.');
+        } else {
+          setAiSource(null);
+          setAiFeedback(null);
+        }
+        finalizeAnswer(currentQuestion, true);
+        return;
+      }
+
+      if (trimmed.length >= 2) {
+        blankRequestIdRef.current += 1;
+        const reqId = blankRequestIdRef.current;
+        setIsCheckingAI(true);
+        const res = await gradeShortAnswerWithAI({
+          subjectName: subject.name,
+          prompt: currentQuestion.prompt,
+          studentAnswer: trimmed,
+          acceptedAnswers: accepted,
+          explanation: currentQuestion.explanation,
+        });
+        if (reqId !== blankRequestIdRef.current) return;
+        setIsCheckingAI(false);
+
+        if (res.source === 'gemini' && typeof res.isCorrect === 'boolean') {
+          setAiSource('gemini');
+          setAiFeedback(res.feedback || null);
+          finalizeAnswer(currentQuestion, res.isCorrect);
+          return;
+        }
+
+        setAiSource('fallback');
+        setAiFeedback(null);
+        finalizeAnswer(currentQuestion, false);
+        return;
+      }
+
+      setAiSource(null);
+      setAiFeedback(null);
+      finalizeAnswer(currentQuestion, false);
     },
-    [currentQuestion, isAnswered, blankInput, answerLocale, finalizeAnswer]
+    [
+      currentQuestion,
+      isAnswered,
+      isCheckingAI,
+      blankInput,
+      answerLocale,
+      subject.name,
+      finalizeAnswer,
+    ]
   );
+
+  const handleAcceptSimilarBlank = useCallback(() => {
+    if (!currentQuestion || !isAnswered || isCurrentCorrect || manualAccepted) return;
+    const baseXp = DIFFICULTY_META[currentQuestion.difficulty]?.xp ?? 10;
+    const nextStreak = streak + 1;
+
+    setManualAccepted(true);
+    setIsCurrentCorrect(true);
+    setLastEarnedXp(baseXp);
+    setCorrectCount((prev) => prev + 1);
+    setStreak(nextStreak);
+    setMaxStreak((prev) => Math.max(prev, nextStreak));
+    setSessionXp((prev) => prev + baseXp);
+    setMistakeIds((prev) => prev.filter((id) => id !== currentQuestion.id));
+    setSessionMissedIds((prev) => prev.filter((id) => id !== currentQuestion.id));
+    onQuestionAnswered(currentQuestion.id, true, baseXp);
+  }, [currentQuestion, isAnswered, isCurrentCorrect, manualAccepted, streak, onQuestionAnswered]);
 
   const assignPair = useCallback((leftIdx: number, rightOrigIdx: number) => {
     setMatchedPairs((prev) => {
@@ -542,7 +580,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
   // Keyboard shortcuts for snappy desktop solving
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isSessionFinished || !currentQuestion) return;
+      if (isSessionFinished || !currentQuestion || isCheckingAI) return;
       const target = e.target as HTMLElement | null;
       const isTyping =
         target &&
@@ -596,6 +634,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
   }, [
     currentQuestion,
     isAnswered,
+    isCheckingAI,
     isSessionFinished,
     handleNextQuestion,
     handleSelectMcq,
@@ -1249,7 +1288,7 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                     ref={blankInputRef}
                     type="text"
                     value={blankInput}
-                    disabled={isAnswered}
+                    disabled={isAnswered || isCheckingAI}
                     onChange={(e) => setBlankInput(e.target.value)}
                     placeholder={
                       currentQuestion.blankPlaceholder || 'Cevabını buraya yaz...'
@@ -1265,14 +1304,30 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                   {!isAnswered && (
                     <button
                       type="submit"
-                      disabled={!blankInput.trim()}
+                      disabled={!blankInput.trim() || isCheckingAI}
                       className="inline-flex items-center justify-center gap-2 rounded-2xl border-b-4 border-indigo-700 bg-indigo-600 px-6 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-indigo-500 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <Check className="h-4 w-4" />
-                      Kontrol Et
+                      {isCheckingAI ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          İnceleniyor...
+                        </>
+                      ) : (
+                        <>
+                          <Check className="h-4 w-4" />
+                          Kontrol Et
+                        </>
+                      )}
                     </button>
                   )}
                 </div>
+
+                {isCheckingAI && (
+                  <div className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-extrabold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300">
+                    <Bot className="h-4 w-4 animate-bounce" />
+                    <span>AI Hoca cevabını inceliyor...</span>
+                  </div>
+                )}
 
                 {isAnswered && !isCurrentCorrect && (currentQuestion.acceptedAnswers ?? []).length > 0 && (
                   <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-sm font-bold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
@@ -1530,6 +1585,51 @@ export const PracticeArena: React.FC<PracticeArenaProps> = ({
                   </span>
                 )}
               </div>
+
+              {/* Smart / AI Hoca feedback notes for fill_blank */}
+              {currentQuestion.type === 'fill_blank' && aiSource === 'local-flexible' && isCurrentCorrect && (
+                <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-xl bg-emerald-100/90 px-3 py-1.5 text-xs font-extrabold text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
+                  <span>✨ Süper! Cevabın anlamca doğru kabul edildi.</span>
+                </div>
+              )}
+
+              {currentQuestion.type === 'fill_blank' && aiSource === 'gemini' && aiFeedback && (
+                <div className="mt-3 rounded-xl border border-indigo-200 bg-white/85 p-3 text-xs dark:border-indigo-800/70 dark:bg-slate-900/70">
+                  <div className="mb-1 flex items-center gap-1.5 font-black text-indigo-700 dark:text-indigo-300">
+                    <Bot className="h-4 w-4" />
+                    <span>AI Hoca Yorumu</span>
+                  </div>
+                  <p className="font-semibold leading-relaxed text-slate-700 dark:text-slate-200">
+                    {aiFeedback}
+                  </p>
+                </div>
+              )}
+
+              {currentQuestion.type === 'fill_blank' && manualAccepted && (
+                <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-xl bg-emerald-100/90 px-3 py-1.5 text-xs font-extrabold text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>Cevabın benzer doğru cevap olarak kabul edildi!</span>
+                </div>
+              )}
+
+              {currentQuestion.type === 'fill_blank' &&
+                aiSource === 'fallback' &&
+                !isCurrentCorrect &&
+                !manualAccepted && (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2.5 dark:border-amber-800/70 dark:bg-amber-950/40">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-200">
+                      ⚡ Hızlı yerel kontrol • Cevabın anlamca doğruysa kabul edebilirsin:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleAcceptSimilarBlank}
+                      className="inline-flex items-center gap-1.5 rounded-lg border-b-2 border-emerald-700 bg-emerald-600 px-3 py-1.5 text-xs font-black text-white shadow-sm transition hover:bg-emerald-500 active:translate-y-0.5"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      Benzer doğru cevap verdim — Doğru Say ✓
+                    </button>
+                  </div>
+                )}
 
               <p className="mt-2.5 text-sm font-medium leading-relaxed text-slate-700 whitespace-pre-line dark:text-slate-200">
                 {currentQuestion.explanation}

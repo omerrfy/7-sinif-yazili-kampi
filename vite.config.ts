@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -78,13 +79,64 @@ function readBody(req: IncomingMessage): Promise<string> {
   });
 }
 
-function createLeaderboardMiddleware() {
+async function handleLocalGradeApi(
+  req: IncomingMessage,
+  res: ServerResponse
+): Promise<void> {
+  if (req.method === 'OPTIONS') {
+    res.statusCode = 204;
+    res.end();
+    return;
+  }
+
+  if (req.method !== 'POST') {
+    sendJson(res, 405, { source: 'fallback', reason: 'error' });
+    return;
+  }
+
+  const apiKey = (process.env.GEMINI_API_KEY ?? '').trim();
+  if (!apiKey) {
+    sendJson(res, 200, { source: 'fallback', reason: 'no_key' });
+    return;
+  }
+
+  try {
+    const rawBody = await readBody(req);
+    // Delegate to the Netlify v2 handler directly via absolute file URL so Vite's
+    // bundled temp config dir (node_modules/.vite-temp/) never breaks resolution.
+    const handlerUrl = pathToFileURL(
+      path.resolve(process.cwd(), 'netlify/functions/grade-answer.mjs')
+    ).href;
+    const mod = await import(/* @vite-ignore */ handlerUrl);
+    const webReq = new Request('http://localhost/api/grade', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: rawBody,
+    });
+    const webRes: Response = await mod.default(webReq);
+    const text = await webRes.text();
+    res.statusCode = webRes.status;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(text);
+  } catch {
+    sendJson(res, 200, { source: 'fallback', reason: 'error' });
+  }
+}
+
+function createLocalApiMiddleware() {
   return async (
     req: IncomingMessage,
     res: ServerResponse,
     next: () => void
   ): Promise<void> => {
     const reqUrl = req.url ?? '';
+
+    if (reqUrl.startsWith('/api/grade')) {
+      await handleLocalGradeApi(req, res);
+      return;
+    }
+
     if (!reqUrl.startsWith('/api/leaderboard') && !reqUrl.startsWith('/api/sync')) {
       next();
       return;
@@ -176,18 +228,18 @@ function createLeaderboardMiddleware() {
   };
 }
 
-function localLeaderboardApiPlugin(): Plugin {
+function localApiPlugin(): Plugin {
   return {
-    name: 'local-leaderboard-api',
+    name: 'local-yazili-kampi-api',
     configureServer(server) {
-      server.middlewares.use(createLeaderboardMiddleware());
+      server.middlewares.use(createLocalApiMiddleware());
     },
     configurePreviewServer(server) {
-      server.middlewares.use(createLeaderboardMiddleware());
+      server.middlewares.use(createLocalApiMiddleware());
     },
   };
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), localLeaderboardApiPlugin()],
+  plugins: [react(), tailwindcss(), localApiPlugin()],
 });

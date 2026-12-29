@@ -19,6 +19,13 @@ export interface WorkedExample {
   tip?: string;
 }
 
+export interface TopicVideoLink {
+  title: string;
+  channel?: string;
+  url: string;
+  kind?: 'lesson' | 'exam';
+}
+
 export interface TopicSection {
   id: string;
   unitNumber: number;
@@ -32,6 +39,7 @@ export interface TopicSection {
   examTips: string[];
   workedExamples: WorkedExample[];
   flashcards: Flashcard[];
+  videoLinks?: TopicVideoLink[];
   locked?: boolean;
   lockedReason?: string;
 }

@@ -1,26 +1,38 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Award,
+  Bot,
   Check,
   CheckCircle2,
   CheckSquare,
   Clock,
   FileText,
   Lightbulb,
+  Loader2,
   Pause,
   Play,
   Printer,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
   Sparkles,
   Square,
   Trophy,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import type { ExamQuestion, ExamScenario, SubjectData } from '../types/curriculum';
+import {
+  evaluateShortAnswerSmart,
+  preGradeOpenEndedLocal,
+} from '../utils/smartGrader';
+import {
+  gradeExamBatchWithAI,
+  type ExamBatchQuestionInput,
+} from '../utils/gradeClient';
 
 export interface WrittenExamSimulatorProps {
   subject: SubjectData;
@@ -44,44 +56,6 @@ const FORMAT_LABELS: Record<ExamQuestion['format'], string> = {
   mcq: 'Çoktan Seçmeli',
   true_false: 'Doğru / Yanlış',
 };
-
-function normalizeExamText(raw: string, locale: 'tr-TR' | 'en-US'): string {
-  return raw
-    .replace(/[\u2212\u2013\u2014]/g, '-')
-    .replace(/[\u2018\u2019`]/g, "'")
-    .replace(/[\u201C\u201D]/g, '"')
-    .replace(/½/g, '1/2')
-    .replace(/¼/g, '1/4')
-    .replace(/¾/g, '3/4')
-    .replace(/²/g, '^2')
-    .replace(/³/g, '^3')
-    .trim()
-    .replace(/^[.,!?;:"'()[\]]+|[.,!?;:"'()[\]]+$/g, '')
-    .replace(/\s+/g, ' ')
-    .toLocaleLowerCase(locale);
-}
-
-function matchesAcceptedExamAnswer(
-  input: string,
-  acceptedAnswers: string[],
-  locale: 'tr-TR' | 'en-US'
-): boolean {
-  const norm = normalizeExamText(input, locale);
-  if (!norm) return false;
-  const isDec = /^-?\d+[.,]\d+$/.test(norm);
-  const dotNorm = isDec ? norm.replace(',', '.') : norm;
-  const compactNorm = norm.replace(/\s*([+\-*/=<>])\s*/g, '$1');
-
-  return acceptedAnswers.some((acc) => {
-    const normAcc = normalizeExamText(acc, locale);
-    if (!normAcc) return false;
-    if (norm === normAcc) return true;
-    if (isDec && /^-?\d+[.,]\d+$/.test(normAcc) && dotNorm === normAcc.replace(',', '.')) {
-      return true;
-    }
-    return compactNorm === normAcc.replace(/\s*([+\-*/=<>])\s*/g, '$1');
-  });
-}
 
 function isAutoGradableQuestion(q: ExamQuestion): boolean {
   if (q.format === 'mcq') return typeof q.correctIndex === 'number';
@@ -113,9 +87,30 @@ function evaluateAutoScore(
     Array.isArray(q.acceptedAnswers) &&
     q.acceptedAnswers.length > 0
   ) {
-    return matchesAcceptedExamAnswer(ans.text, q.acceptedAnswers, locale) ? q.points : 0;
+    return evaluateShortAnswerSmart(ans.text, q.acceptedAnswers, locale).isCorrect
+      ? q.points
+      : 0;
   }
   return 0;
+}
+
+function deriveRubricChecksFromScore(
+  rubricItems: { label: string; points: number }[],
+  targetScore: number
+): boolean[] {
+  const safeScore = Math.max(0, targetScore);
+  const totalMax = rubricItems.reduce((sum, item) => sum + item.points, 0);
+  if (safeScore <= 0) return rubricItems.map(() => false);
+  if (safeScore >= totalMax) return rubricItems.map(() => true);
+
+  let remaining = safeScore;
+  return rubricItems.map((item) => {
+    if (remaining >= item.points) {
+      remaining -= item.points;
+      return true;
+    }
+    return false;
+  });
 }
 
 function hasStudentAnswered(q: ExamQuestion, ans: StudentAnswer | undefined): boolean {
@@ -190,14 +185,31 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
   const [manualScores, setManualScores] = useState<Record<string, number>>({});
   const [autoOverrides, setAutoOverrides] = useState<Record<string, boolean>>({});
   const [reviewedOpenIds, setReviewedOpenIds] = useState<Record<string, boolean>>({});
+  const [aiGradingStatus, setAiGradingStatus] = useState<
+    'idle' | 'loading' | 'gemini' | 'fallback'
+  >('idle');
+  const [aiFallbackReason, setAiFallbackReason] = useState<
+    'no_key' | 'quota_exceeded' | 'error' | 'timeout' | null
+  >(null);
+  const [aiFeedbackById, setAiFeedbackById] = useState<Record<string, string>>({});
+  const [aiGradedIds, setAiGradedIds] = useState<Record<string, boolean>>({});
   const [savedSummary, setSavedSummary] = useState<{
     score: number;
     xpEarned: number;
     isNewRecord: boolean;
   } | null>(null);
 
+  const aiRequestIdRef = useRef<number>(0);
+  const savedSummaryRef = useRef<boolean>(false);
+  const userEditedIdsRef = useRef<Set<string>>(new Set());
+
+  const answerLocale: 'tr-TR' | 'en-US' = subject.id === 'ingilizce' ? 'en-US' : 'tr-TR';
+
   // Reset when subject changes
   useEffect(() => {
+    aiRequestIdRef.current += 1;
+    savedSummaryRef.current = false;
+    userEditedIdsRef.current = new Set();
     setPhase('picker');
     setActiveScenarioId(null);
     setAnswers({});
@@ -208,6 +220,10 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
     setManualScores({});
     setAutoOverrides({});
     setReviewedOpenIds({});
+    setAiGradingStatus('idle');
+    setAiFallbackReason(null);
+    setAiFeedbackById({});
+    setAiGradedIds({});
     setSavedSummary(null);
   }, [subject.id]);
 
@@ -230,6 +246,9 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
   const startScenario = useCallback(
     (scenario: ExamScenario, modeOverride?: ExamMode) => {
       const targetMode = modeOverride ?? examMode;
+      aiRequestIdRef.current += 1;
+      savedSummaryRef.current = false;
+      userEditedIdsRef.current = new Set();
       setExamMode(targetMode);
       setActiveScenarioId(scenario.id);
       setAnswers({});
@@ -241,6 +260,10 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
       setManualScores({});
       setAutoOverrides({});
       setReviewedOpenIds({});
+      setAiGradingStatus('idle');
+      setAiFallbackReason(null);
+      setAiFeedbackById({});
+      setAiGradedIds({});
       setSavedSummary(null);
       setPhase('taking');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -262,17 +285,171 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
     });
   }, []);
 
+  const runAIBatchGrading = useCallback(
+    async (
+      scenario: ExamScenario,
+      currentAnswers: Record<string, StudentAnswer>,
+      forceOverwriteEdited: boolean
+    ) => {
+      const batch: ExamBatchQuestionInput[] = [];
+      const questionById = new Map<string, ExamQuestion>();
+
+      for (const q of scenario.questions) {
+        questionById.set(q.id, q);
+        const ans = currentAnswers[q.id];
+        const studentText = ans?.text?.trim() ?? '';
+        if (!studentText) continue;
+
+        const autoGradable = isAutoGradableQuestion(q);
+        if (!autoGradable) {
+          batch.push({
+            id: q.id,
+            prompt: q.prompt,
+            points: q.points,
+            modelAnswer: q.modelAnswer,
+            rubricItems: q.rubricItems,
+            studentAnswer: studentText,
+          });
+        } else if (
+          (q.format === 'short_answer' || q.format === 'fill_blank') &&
+          evaluateAutoScore(q, ans, answerLocale) === 0
+        ) {
+          batch.push({
+            id: q.id,
+            prompt: q.prompt,
+            points: q.points,
+            modelAnswer: q.modelAnswer || (q.acceptedAnswers?.[0] ?? ''),
+            rubricItems: q.rubricItems,
+            studentAnswer: studentText,
+          });
+        }
+      }
+
+      if (batch.length === 0) {
+        setAiGradingStatus('idle');
+        setAiFallbackReason(null);
+        return;
+      }
+
+      if (forceOverwriteEdited) {
+        userEditedIdsRef.current = new Set();
+      }
+
+      aiRequestIdRef.current += 1;
+      const reqId = aiRequestIdRef.current;
+      setAiGradingStatus('loading');
+      setAiFallbackReason(null);
+
+      const res = await gradeExamBatchWithAI(subject.name, batch);
+      if (reqId !== aiRequestIdRef.current || savedSummaryRef.current) return;
+
+      if (res.source === 'gemini' && Array.isArray(res.results) && res.results.length > 0) {
+        const nextRubrics: Record<string, boolean[]> = {};
+        const nextManual: Record<string, number> = {};
+        const nextOverrides: Record<string, boolean> = {};
+        const nextFeedback: Record<string, string> = {};
+        const nextGradedIds: Record<string, boolean> = {};
+        const nextReviewed: Record<string, boolean> = {};
+
+        for (const item of res.results) {
+          const q = questionById.get(item.id);
+          if (!q) continue;
+
+          if (item.feedback) {
+            nextFeedback[q.id] = item.feedback;
+          }
+          nextGradedIds[q.id] = true;
+
+          const wasHandEdited = !forceOverwriteEdited && userEditedIdsRef.current.has(q.id);
+          if (wasHandEdited) continue;
+
+          const clampedScore = Math.min(q.points, Math.max(0, Math.round(item.score)));
+
+          if (isAutoGradableQuestion(q)) {
+            if (clampedScore >= Math.ceil(q.points * 0.6)) {
+              nextOverrides[q.id] = true;
+            }
+          } else {
+            nextReviewed[q.id] = true;
+            if (q.rubricItems && q.rubricItems.length > 0) {
+              if (
+                Array.isArray(item.rubricChecks) &&
+                item.rubricChecks.length === q.rubricItems.length
+              ) {
+                nextRubrics[q.id] = item.rubricChecks.map(Boolean);
+              } else {
+                nextRubrics[q.id] = deriveRubricChecksFromScore(q.rubricItems, clampedScore);
+              }
+            } else {
+              nextManual[q.id] = clampedScore;
+            }
+          }
+        }
+
+        if (Object.keys(nextRubrics).length > 0) {
+          setRubricChecks((prev) => ({ ...prev, ...nextRubrics }));
+        }
+        if (Object.keys(nextManual).length > 0) {
+          setManualScores((prev) => ({ ...prev, ...nextManual }));
+        }
+        if (Object.keys(nextOverrides).length > 0) {
+          setAutoOverrides((prev) => ({ ...prev, ...nextOverrides }));
+        }
+        if (Object.keys(nextFeedback).length > 0) {
+          setAiFeedbackById((prev) => ({ ...prev, ...nextFeedback }));
+        }
+        if (Object.keys(nextGradedIds).length > 0) {
+          setAiGradedIds((prev) => ({ ...prev, ...nextGradedIds }));
+        }
+        if (Object.keys(nextReviewed).length > 0) {
+          setReviewedOpenIds((prev) => ({ ...prev, ...nextReviewed }));
+        }
+        setAiGradingStatus('gemini');
+        setAiFallbackReason(null);
+      } else {
+        setAiGradingStatus('fallback');
+        setAiFallbackReason(res.reason ?? 'error');
+      }
+    },
+    [subject.name, answerLocale]
+  );
+
   const enterGradingPhase = useCallback(() => {
     if (!activeScenario) return;
+    aiRequestIdRef.current += 1;
+    savedSummaryRef.current = false;
+    userEditedIdsRef.current = new Set();
+
     const initialRubrics: Record<string, boolean[]> = {};
     const initialManual: Record<string, number> = {};
+    const initialFeedback: Record<string, string> = {};
+    const initialReviewed: Record<string, boolean> = {};
 
     for (const q of activeScenario.questions) {
       if (!isAutoGradableQuestion(q)) {
+        const studentText = answers[q.id]?.text ?? '';
+        const localEval = preGradeOpenEndedLocal(
+          studentText,
+          q.modelAnswer,
+          q.rubricItems,
+          q.points,
+          answerLocale
+        );
+
         if (q.rubricItems && q.rubricItems.length > 0) {
-          initialRubrics[q.id] = q.rubricItems.map(() => false);
+          initialRubrics[q.id] =
+            localEval.rubricChecks.length === q.rubricItems.length
+              ? localEval.rubricChecks
+              : deriveRubricChecksFromScore(q.rubricItems, localEval.suggestedScore);
         } else {
-          initialManual[q.id] = 0;
+          initialManual[q.id] = Math.min(q.points, Math.max(0, localEval.suggestedScore));
+        }
+
+        if (localEval.feedback) {
+          initialFeedback[q.id] = localEval.feedback;
+        }
+        if (studentText.trim().length > 0) {
+          initialReviewed[q.id] = true;
         }
       }
     }
@@ -280,14 +457,18 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
     setRubricChecks(initialRubrics);
     setManualScores(initialManual);
     setAutoOverrides({});
-    setReviewedOpenIds({});
+    setReviewedOpenIds(initialReviewed);
+    setAiFeedbackById(initialFeedback);
+    setAiGradedIds({});
+    setAiGradingStatus('idle');
+    setAiFallbackReason(null);
     setSavedSummary(null);
     setIsPaused(true);
     setPhase('grading');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [activeScenario]);
 
-  const answerLocale: 'tr-TR' | 'en-US' = subject.id === 'ingilizce' ? 'en-US' : 'tr-TR';
+    void runAIBatchGrading(activeScenario, answers, false);
+  }, [activeScenario, answers, answerLocale, runAIBatchGrading]);
 
   const getQuestionEarnedPoints = useCallback(
     (q: ExamQuestion): number => {
@@ -345,6 +526,7 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
 
   const handleToggleRubricItem = (questionId: string, itemIdx: number) => {
     if (savedSummary) return;
+    userEditedIdsRef.current.add(questionId);
     setRubricChecks((prev) => {
       const current = [...(prev[questionId] ?? [])];
       current[itemIdx] = !current[itemIdx];
@@ -355,6 +537,7 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
 
   const handleSetAllRubric = (question: ExamQuestion, checked: boolean) => {
     if (savedSummary) return;
+    userEditedIdsRef.current.add(question.id);
     const len = (question.rubricItems ?? []).length;
     setRubricChecks((prev) => ({
       ...prev,
@@ -365,12 +548,14 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
 
   const handleSetManualScore = (questionId: string, score: number) => {
     if (savedSummary) return;
+    userEditedIdsRef.current.add(questionId);
     setManualScores((prev) => ({ ...prev, [questionId]: score }));
     setReviewedOpenIds((prev) => ({ ...prev, [questionId]: true }));
   };
 
   const handleSaveExamResult = () => {
     if (!activeScenario || savedSummary) return;
+    savedSummaryRef.current = true;
     const finalScore = gradingTotals.normalizedScore;
     const bonusXp = finalScore >= 85 ? 30 : finalScore >= 70 ? 15 : 0;
     const xpEarned = Math.max(25, Math.round(finalScore * 1.2) + bonusXp);
@@ -1149,6 +1334,54 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
         </div>
       </div>
 
+      {/* AI Teacher / Smart Local Pre-Grading Status Banner */}
+      {aiGradingStatus === 'loading' && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-indigo-200 bg-indigo-50 px-5 py-4 text-indigo-900 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200 print:hidden">
+          <div className="flex items-center gap-3 text-sm font-extrabold">
+            <Loader2 className="h-5 w-5 shrink-0 animate-spin text-indigo-600 dark:text-indigo-400" />
+            <span>
+              🤖 Yapay Zekâ Öğretmen yazılı kağıdını okuyor... (Ön puanların hazır, birkaç saniye
+              içinde anlam bazlı yorumlar eklenecek!)
+            </span>
+          </div>
+        </div>
+      )}
+
+      {aiGradingStatus === 'gemini' && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-emerald-300 bg-emerald-50 px-5 py-4 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200 print:hidden">
+          <div className="flex items-center gap-2.5 text-sm font-extrabold">
+            <Bot className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <span>
+              Gemini AI Hoca yazılı kağıdını anlam bazlı okudu ve puanladı! İstersen aşağıdaki
+              rubrik kutularını yine de düzenleyebilirsin.
+            </span>
+          </div>
+        </div>
+      )}
+
+      {aiGradingStatus === 'fallback' && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-amber-200 bg-amber-50/90 px-5 py-4 text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-amber-200 print:hidden">
+          <div className="flex items-start gap-2.5 text-xs font-bold leading-relaxed sm:text-sm">
+            <Zap className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+            <span>
+              {aiFallbackReason === 'quota_exceeded'
+                ? 'Yapay Zekâ günlük kotası dolduğu için Hızlı Yerel Ön-Puanlama uygulandı. Birebir aynı cümle gerekmez — anlamca doğru olan maddeleri aşağıdan rahatça işaretleyebilirsin!'
+                : 'Hızlı Yerel Ön-Puanlama uygulandı — Birebir aynı cümle gerekmez! Kendi cümlelerinle doğru anlamı verdiysen ilgili maddeleri işaretleyip tam puan alabilirsin.'}
+            </span>
+          </div>
+          {!savedSummary && (
+            <button
+              type="button"
+              onClick={() => void runAIBatchGrading(activeScenario, answers, true)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-black text-amber-900 shadow-sm transition hover:bg-amber-100 active:translate-y-0.5 dark:border-amber-700 dark:bg-slate-800 dark:text-amber-200 dark:hover:bg-slate-700"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              AI Hoca ile Tekrar Oku
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Per-Question Side-by-Side Review & Rubric Grading Cards */}
       <div className="space-y-4">
         {activeScenario.questions.map((q) => {
@@ -1231,7 +1464,13 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
                     {FORMAT_LABELS[q.format]}
                   </span>
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    {autoGradable ? '⚡ Otomatik Puanlandı' : '✍️ Rubrik ile Kendin Puanla'}
+                    {autoGradable
+                      ? aiGradedIds[q.id]
+                        ? '🤖 AI Hoca İnceledi'
+                        : '⚡ Otomatik Puanlandı'
+                      : aiGradedIds[q.id]
+                        ? '🤖 AI Hoca Puanladı • Düzenlenebilir'
+                        : '⚡ Ön-Puanlandı • Rubrik Düzenlenebilir'}
                   </span>
                 </div>
 
@@ -1284,6 +1523,36 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
                   </div>
                 </div>
 
+                {/* AI Hoca / Local Pre-Grade Feedback Box */}
+                {aiFeedbackById[q.id] && (
+                  <div
+                    className={`rounded-2xl border p-3.5 text-xs sm:text-sm ${
+                      aiGradedIds[q.id]
+                        ? 'border-indigo-200 bg-indigo-50/80 text-indigo-950 dark:border-indigo-800/70 dark:bg-indigo-950/35 dark:text-indigo-100'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200'
+                    }`}
+                  >
+                    <div className="mb-1 flex items-center gap-1.5 text-xs font-black">
+                      {aiGradedIds[q.id] ? (
+                        <>
+                          <Bot className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                          <span className="text-indigo-700 dark:text-indigo-300">
+                            AI Hoca Yorumu
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <Zap className="h-4 w-4 text-amber-500" />
+                          <span className="text-slate-700 dark:text-slate-200">
+                            Yerel Ön-Puanlama Notu
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    <p className="font-semibold leading-relaxed">{aiFeedbackById[q.id]}</p>
+                  </div>
+                )}
+
                 {/* Auto-grade phrasing override for short_answer / fill_blank */}
                 {canOverrideAuto && !savedSummary && (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs dark:border-amber-800/60 dark:bg-amber-950/30">
@@ -1293,9 +1562,10 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
                     </span>
                     <button
                       type="button"
-                      onClick={() =>
-                        setAutoOverrides((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
-                      }
+                      onClick={() => {
+                        userEditedIdsRef.current.add(q.id);
+                        setAutoOverrides((prev) => ({ ...prev, [q.id]: !prev[q.id] }));
+                      }}
                       className={`rounded-lg px-3 py-1.5 font-extrabold transition ${
                         autoOverrides[q.id]
                           ? 'bg-emerald-600 text-white'
@@ -1311,7 +1581,11 @@ export const WrittenExamSimulator: React.FC<WrittenExamSimulatorProps> = ({
 
                 {/* Rubric Checklist or Quick Self-Grade Controls */}
                 {!autoGradable && (
-                  <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/25">
+                  <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 space-y-3 dark:border-indigo-900/60 dark:bg-indigo-950/25">
+                    <div className="rounded-xl bg-white/80 px-3 py-2 text-xs font-bold text-indigo-800 dark:bg-slate-900/60 dark:text-indigo-200">
+                      💡 Kendi cümlelerinle doğru anlamı verdiysen tam puan alırsın — örnek cevapla
+                      kelimesi kelimesine aynı olması gerekmez!
+                    </div>
                     {q.rubricItems && q.rubricItems.length > 0 ? (
                       <div className="space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">

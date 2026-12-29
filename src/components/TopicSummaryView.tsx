@@ -7,17 +7,21 @@ import {
   ChevronDown,
   ChevronUp,
   Circle,
+  ExternalLink,
   Eye,
   EyeOff,
   Layers,
   Lightbulb,
   Lock,
+  Play,
   Sparkles,
   Target,
+  Video,
 } from 'lucide-react';
 import { SubjectData } from '../types/curriculum';
 import { useProgress } from '../context/ProgressContext';
 import { playClickSound } from '../utils/sound';
+import { getTopicVideoLinks } from '../utils/videoLinks';
 
 interface TopicSummaryViewProps {
   subject: SubjectData;
@@ -69,6 +73,11 @@ export const TopicSummaryView: React.FC<TopicSummaryViewProps> = ({
     const found = unlockedTopics.find((t) => t.id === selectedTopicId);
     return found ?? unlockedTopics[0] ?? subject.topics[0];
   }, [unlockedTopics, selectedTopicId, subject.topics]);
+
+  const videoLinks = useMemo(
+    () => (activeTopic ? getTopicVideoLinks(subject, activeTopic) : []),
+    [subject, activeTopic]
+  );
 
   if (!activeTopic) {
     return (
@@ -330,6 +339,78 @@ export const TopicSummaryView: React.FC<TopicSummaryViewProps> = ({
               </span>
             </div>
           </div>
+
+          {/* Konu Anlatım & Soru Çözüm Videoları */}
+          {videoLinks.length > 0 && (
+            <div className="mt-5 rounded-3xl border border-rose-200/80 bg-gradient-to-br from-rose-50/70 via-white to-amber-50/60 p-4 sm:p-5 dark:border-rose-900/50 dark:from-rose-950/25 dark:via-slate-900 dark:to-amber-950/20">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display flex items-center gap-2 text-base font-bold text-slate-900 sm:text-lg dark:text-white">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-rose-600 text-white shadow-xs">
+                    <Video className="h-4 w-4" />
+                  </span>
+                  <span>🎬 Konu Anlatım &amp; Soru Çözüm Videoları</span>
+                </h3>
+                <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-extrabold text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">
+                  Yeni sekmede açılır
+                </span>
+              </div>
+
+              <div
+                className={`grid grid-cols-1 gap-2.5 ${
+                  videoLinks.length === 4 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
+                }`}
+              >
+                {videoLinks.map((video) => {
+                  const isExamVideo = video.kind === 'exam';
+                  return (
+                    <a
+                      key={video.url}
+                      href={video.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`group flex items-start gap-3 rounded-2xl border-2 p-3 transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                        isExamVideo
+                          ? 'border-amber-200/90 bg-white hover:border-amber-400 dark:border-amber-900/60 dark:bg-slate-900/90 dark:hover:border-amber-500'
+                          : 'border-rose-200/80 bg-white hover:border-rose-400 dark:border-rose-900/50 dark:bg-slate-900/90 dark:hover:border-rose-500'
+                      }`}
+                    >
+                      <div
+                        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-xs transition-transform group-hover:scale-105 ${
+                          isExamVideo
+                            ? 'bg-gradient-to-br from-indigo-500 to-amber-500'
+                            : 'bg-gradient-to-br from-red-600 to-rose-600'
+                        }`}
+                      >
+                        <Play className="h-4 w-4 fill-white" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span
+                            className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold uppercase ${
+                              isExamVideo
+                                ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
+                                : 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
+                            }`}
+                          >
+                            {isExamVideo ? 'Yazılı Çözüm' : 'Konu Anlatımı'}
+                          </span>
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-hover:text-slate-700 dark:group-hover:text-slate-200" />
+                        </div>
+                        <div className="mt-1 line-clamp-2 text-xs leading-snug font-extrabold text-slate-900 dark:text-white">
+                          {video.title}
+                        </div>
+                        {video.channel && (
+                          <div className="mt-0.5 truncate text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                            {video.channel}
+                          </div>
+                        )}
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Summary Points */}
           <div className="mt-6">
