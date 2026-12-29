@@ -4,7 +4,7 @@
 // filters out thought parts, and falls back cleanly on missing key, quota (429), timeout, or error.
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-const DEFAULT_MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
+const DEFAULT_MODELS = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
 
 let cachedModel = null;
 let cachedDiscoveredModels = null;
@@ -112,8 +112,14 @@ async function discoverFlashModels(apiKey, signal) {
   }
 }
 
-async function callSingleGeminiModel(apiKey, modelId, promptText, signal) {
+async function callSingleGeminiModel(apiKey, modelId, promptText, signal, disableThinking = true) {
   const endpoint = `${GEMINI_API_BASE}/models/${encodeURIComponent(modelId)}:generateContent`;
+  const generationConfig = {
+    temperature: 0.2,
+    responseMimeType: 'application/json',
+    ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+  };
+
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: {
@@ -130,10 +136,7 @@ async function callSingleGeminiModel(apiKey, modelId, promptText, signal) {
           parts: [{ text: promptText }],
         },
       ],
-      generationConfig: {
-        temperature: 0.2,
-        responseMimeType: 'application/json',
-      },
+      generationConfig,
     }),
     signal,
   });
@@ -147,6 +150,9 @@ async function callSingleGeminiModel(apiKey, modelId, promptText, signal) {
       errText = (await res.text()).slice(0, 240);
     } catch {
       // ignore
+    }
+    if (res.status === 400 && disableThinking && /thinking/i.test(errText)) {
+      return callSingleGeminiModel(apiKey, modelId, promptText, signal, false);
     }
     console.error(`[grade-answer] Gemini ${modelId} HTTP ${res.status}: ${errText}`);
     return { ok: false, status: res.status, reason: 'error' };
@@ -320,7 +326,7 @@ export default async function handler(req) {
 
   if (body?.mode === 'short_answer') {
     const promptText = buildShortAnswerPrompt(body);
-    const result = await callGeminiJson(apiKey, promptText, 10_000);
+    const result = await callGeminiJson(apiKey, promptText, 15_000);
     if (!result.ok) {
       return jsonResponse({ source: 'fallback', reason: result.reason }, 200);
     }
@@ -357,7 +363,7 @@ export default async function handler(req) {
     }
 
     const promptText = buildExamBatchPrompt(body);
-    const result = await callGeminiJson(apiKey, promptText, 20_000);
+    const result = await callGeminiJson(apiKey, promptText, 25_000);
     if (!result.ok) {
       return jsonResponse({ source: 'fallback', reason: result.reason }, 200);
     }

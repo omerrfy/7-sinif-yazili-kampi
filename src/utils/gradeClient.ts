@@ -91,7 +91,7 @@ export async function gradeShortAnswerWithAI(
       acceptedAnswers: req.acceptedAnswers,
       explanation: req.explanation ?? '',
     },
-    12_000
+    17_000
   );
 
   if (result.source === 'gemini' && typeof result.isCorrect === 'boolean') {
@@ -122,7 +122,7 @@ export async function gradeExamBatchWithAI(
       subjectName,
       questions,
     },
-    22_000
+    28_000
   );
 
   if (result.source === 'gemini' && Array.isArray(result.results)) {
